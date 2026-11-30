@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -434,19 +435,67 @@
     </div>
 
     <script>
-        const PASSCODE = "161316";
-
+        // Public web config (not a secret). Access is enforced by Firebase Security Rules:
+        // anyone can read; only signed-in accounts listed under /admins can write.
         const firebaseConfig = {
-            apiKey: "AIzaSyCqcmiRVkCSvz87WBPQSGI7uMOmVlMN78k",
-            authDomain: "visitors-entry.firebaseapp.com",
-            databaseURL: "https://visitors-entry-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "visitors-entry",
-            storageBucket: "visitors-entry.firebasestorage.app",
-            messagingSenderId: "239213604796",
-            appId: "1:239213604796:web:5e4dfa84b59e3d2b1f45b9"
+            apiKey: "AIzaSyDN3t_JSJPH2BG_FWHizU2_LddFbUA8LvY",
+            authDomain: "udhb-core.firebaseapp.com",
+            databaseURL: "https://udhb-core-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "udhb-core",
+            storageBucket: "udhb-core.firebasestorage.app",
+            messagingSenderId: "1034982690698",
+            appId: "1:1034982690698:web:90898541e28fcfbe4f8273"
         };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
+        const auth = firebase.auth();
+
+        auth.onAuthStateChanged(user => {
+            const chip = document.getElementById('authChip');
+            if (!chip) return;
+            chip.style.display = user ? 'flex' : 'none';
+            document.getElementById('authEmail').textContent = user ? user.email : '';
+        });
+
+        // Ask for admin login once; the session is remembered on this browser until Sign out.
+        async function requireAdmin() {
+            if (auth.currentUser) return true;
+            const { value } = await Swal.fire({
+                title: 'Admin Login',
+                html: '<input id="loginEmail" class="swal2-input" type="email" placeholder="Email" autocomplete="username">' +
+                      '<input id="loginPass" class="swal2-input" type="password" placeholder="Password" autocomplete="current-password">',
+                showCancelButton: true,
+                confirmButtonText: 'Login',
+                focusConfirm: false,
+                preConfirm: async () => {
+                    const email = document.getElementById('loginEmail').value.trim();
+                    const pass = document.getElementById('loginPass').value;
+                    if (!email || !pass) { Swal.showValidationMessage('Enter email and password'); return false; }
+                    try { await auth.signInWithEmailAndPassword(email, pass); return true; }
+                    catch (e) { Swal.showValidationMessage('Login failed: wrong email or password'); return false; }
+                }
+            });
+            return !!value;
+        }
+
+        async function adminSignOut() {
+            await auth.signOut();
+            if (isEditMode) closeModal('inventoryModal');
+        }
+
+        // Run a database write; show a clear message if the rules reject it.
+        async function dbWrite(fn) {
+            try { await fn(); return true; }
+            catch (e) {
+                const denied = /permission/i.test(e.code || e.message || '');
+                Swal.fire('Error', denied ? 'This account is not allowed to edit.' : (e.message || 'Save failed'), 'error');
+                return false;
+            }
+        }
+
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
 
         let allSales = [];
         let inventoryData = {};
@@ -514,7 +563,7 @@
             ];
             keys.forEach(k => {
                 const set = [...new Set(allSales.map(s => s[k.field]))].filter(v => v).sort();
-                document.getElementById(k.id).innerHTML = set.map(v => `<option value="${v}">`).join('');
+                document.getElementById(k.id).innerHTML = set.map(v => `<option value="${esc(v)}">`).join('');
             });
         }
 
@@ -690,7 +739,7 @@
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="um-name col-divider">${um.name}</td>
+                    <td class="um-name col-divider">${esc(um.name)}</td>
                     <td>${um.dtdUnits}</td>
                     <td>${um.dtdParking}</td>
                     <td class="col-divider">${um.dtdSales.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
@@ -759,7 +808,7 @@
             };
             const render = (id, items) => {
                 const el = document.getElementById(id);
-                el.innerHTML = items.length ? items.map(([n, v]) => `<div class="leader-item"><span>${n}</span><b>₱${v.toLocaleString()}</b></div>`).join('') : '<p style="font-size:13px;color:var(--dashboard-text-muted)">No data available for this period</p>';
+                el.innerHTML = items.length ? items.map(([n, v]) => `<div class="leader-item"><span>${esc(n)}</span><b>₱${v.toLocaleString()}</b></div>`).join('') : '<p style="font-size:13px;color:var(--dashboard-text-muted)">No data available for this period</p>';
             };
             render('listRealty', mapper('realtyName'));
             render('listUnitManagers', mapper('unitManagerName'));
@@ -775,7 +824,7 @@
                 return { name, days };
             }).sort((a,b) => b.days - a.days);
 
-            document.getElementById('inactivityList').innerHTML = tracker.map(t => `<div class="inactivity-item"><span>${t.name}</span><span class="days-tag">${t.days} days ago</span></div>`).join('');
+            document.getElementById('inactivityList').innerHTML = tracker.map(t => `<div class="inactivity-item"><span>${esc(t.name)}</span><span class="days-tag">${t.days} days ago</span></div>`).join('');
         }
 
         function updateInventoryDisplay() {
@@ -805,14 +854,11 @@
 
         async function toggleMasterEdit() {
             if(!isEditMode) {
-                const { value: pass } = await Swal.fire({ title: 'Admin Passcode', input: 'password', showCancelButton: true });
-                if(pass === PASSCODE) {
+                if(await requireAdmin()) {
                     isEditMode = true;
                     document.getElementById('masterEditBtn').classList.add('active');
                     document.getElementById('masterEditBtn').querySelector('span').textContent = "Edit Mode: ON";
                     document.getElementById('inventoryGridContainer').classList.add('edit-mode-active');
-                } else if(pass) {
-                    Swal.fire('Error', 'Incorrect Passcode', 'error');
                 }
             } else {
                 isEditMode = false;
@@ -859,7 +905,7 @@
 
         async function toggleSlot(id, cur) {
             const next = cur === 'Available' ? 'Taken' : 'Available';
-            await db.ref(`inventory/${id}`).set(next);
+            await dbWrite(() => db.ref(`inventory/${id}`).set(next));
         }
 
         async function saveNewSale() {
@@ -875,9 +921,8 @@
             };
             if(!sale.realtyName || !sale.dateEntry) return Swal.fire('Error', 'Fill required fields', 'error');
 
-            const { value: pass } = await Swal.fire({ title: 'Enter Passcode', input: 'password', showCancelButton: true });
-            if(pass === PASSCODE) {
-                await db.ref('sales').push(sale);
+            if(!(await requireAdmin())) return;
+            if(await dbWrite(() => db.ref('sales').push(sale))) {
                 Swal.fire('Saved!', '', 'success');
                 closeModal('encodeModal');
                 resetForm();
@@ -891,13 +936,13 @@
                 const tr = document.createElement('tr');
                 tr.id = `row-${s.id}`;
                 tr.innerHTML = `
-                    <td><div class="editable-cell" data-f="dateEntry">${s.dateEntry || ''}</div></td>
-                    <td><div class="editable-cell" data-f="realtyName">${s.realtyName || ''}</div></td>
-                    <td><div class="editable-cell" data-f="unitManagerName">${s.unitManagerName || ''}</div></td>
-                    <td><div class="editable-cell" data-f="sellerName">${s.sellerName || ''}</div></td>
-                    <td><div class="editable-cell" data-f="coordinatorName">${s.coordinatorName || ''}</div></td>
-                    <td><div class="editable-cell" data-f="totalUnits">${s.totalUnits || 0}</div></td>
-                    <td><div class="editable-cell" data-f="totalParking">${s.totalParking || 0}</div></td>
+                    <td><div class="editable-cell" data-f="dateEntry">${esc(s.dateEntry)}</div></td>
+                    <td><div class="editable-cell" data-f="realtyName">${esc(s.realtyName)}</div></td>
+                    <td><div class="editable-cell" data-f="unitManagerName">${esc(s.unitManagerName)}</div></td>
+                    <td><div class="editable-cell" data-f="sellerName">${esc(s.sellerName)}</div></td>
+                    <td><div class="editable-cell" data-f="coordinatorName">${esc(s.coordinatorName)}</div></td>
+                    <td><div class="editable-cell" data-f="totalUnits">${esc(s.totalUnits || 0)}</div></td>
+                    <td><div class="editable-cell" data-f="totalParking">${esc(s.totalParking || 0)}</div></td>
                     <td>₱<span class="editable-cell" data-f="totalAmount">${(parseFloat(s.totalAmount) || 0).toLocaleString()}</span></td>
                     <td class="action-cell">
                         <button class="dots-btn" onclick="toggleActionMenu(event, '${s.id}')"><i class="fas fa-ellipsis-v"></i></button>
@@ -926,28 +971,24 @@
         }
 
         async function saveEdit(id) {
-            const { value: pass } = await Swal.fire({ title: 'Enter Passcode', input: 'password', showCancelButton: true });
-            if(pass !== PASSCODE) return;
+            if(!(await requireAdmin())) return;
             const row = document.getElementById(`row-${id}`);
             const updates = {};
             row.querySelectorAll('.editable-cell').forEach(c => {
                 let v = c.innerText.replace(/,/g, '').replace('₱', '').trim();
                 updates[c.dataset.f] = (c.dataset.f.includes('total') || c.dataset.f === 'totalUnits' || c.dataset.f === 'totalParking') ? parseFloat(v) || 0 : v;
             });
-            await db.ref(`sales/${id}`).update(updates);
+            if(!(await dbWrite(() => db.ref(`sales/${id}`).update(updates)))) return;
             row.classList.remove('editing');
             row.querySelectorAll('.editable-cell').forEach(c => c.contentEditable = "false");
             document.getElementById(`saveIcon-${id}`).style.display = 'none';
         }
 
         async function deleteRecord(id) {
-            const { value: pass } = await Swal.fire({ title: 'Enter Passcode', input: 'password', showCancelButton: true });
-            if(pass === PASSCODE) {
-                const result = await Swal.fire({ title: 'Are you sure?', text: "You won't be able to revert this!", icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b', confirmButtonText: 'Yes, delete it!' });
-                if(result.isConfirmed) {
-                    await db.ref(`sales/${id}`).remove();
-                    Swal.fire('Deleted!', 'Record has been removed.', 'success');
-                }
+            if(!(await requireAdmin())) return;
+            const result = await Swal.fire({ title: 'Are you sure?', text: "You won't be able to revert this!", icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b', confirmButtonText: 'Yes, delete it!' });
+            if(result.isConfirmed && await dbWrite(() => db.ref(`sales/${id}`).remove())) {
+                Swal.fire('Deleted!', 'Record has been removed.', 'success');
             }
         }
 
@@ -965,5 +1006,9 @@
         
         window.onclick = function() { document.querySelectorAll('.action-menu').forEach(m => m.style.display = 'none'); };
     </script>
+    <div id="authChip" style="display:none; position:fixed; bottom:12px; right:12px; z-index:2000; align-items:center; gap:10px; padding:8px 14px; border-radius:999px; font-size:13px; background:var(--dashboard-card-bg); color:var(--dashboard-text-main); border:1px solid var(--dashboard-card-border); box-shadow:var(--dashboard-shadow);">
+        <span>Admin: <b id="authEmail"></b></span>
+        <button onclick="adminSignOut()" style="border:none; background:none; color:#ef4444; cursor:pointer; font-weight:600;">Sign out</button>
+    </div>
 </body>
 </html>
