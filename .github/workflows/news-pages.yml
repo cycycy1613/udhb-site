@@ -1,0 +1,39 @@
+# Rebuilds the /news/<post>/ share pages (own link + thumbnail for social media)
+# whenever a news post is added, edited or deleted on the homepage.
+# Triggered by the Supabase function "publish-news"; also runs once a day as a backup.
+name: News share pages
+
+on:
+  repository_dispatch:
+    types: [news-updated]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 20 * * *" # 04:17 Philippine time
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build news pages
+        run: python .github/scripts/build_news.py
+      - name: Commit if changed
+        run: |
+          git add -A news sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update news share pages"
+          git push

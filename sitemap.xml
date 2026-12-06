@@ -16,4 +16,16 @@
     <loc>https://urbandecahomesbatangas.com/requirements.html</loc>
     <priority>0.8</priority>
   </url>
+  <!-- news:start -->
+  <url>
+    <loc>https://urbandecahomesbatangas.com/news/why-urban-deca-homes-batangas-is-a-practical-choice-for-students-and-families/</loc>
+    <lastmod>2026-09-11</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://urbandecahomesbatangas.com/news/discover-your-best-financing-option/</loc>
+    <lastmod>2026-09-11</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <!-- news:end -->
 </urlset>

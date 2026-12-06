@@ -621,9 +621,10 @@
             <h2 class="text-2xl font-bold mt-1 tracking-tight">Request Property Information</h2>
             <p class="text-slate-300 text-xs mt-0.5">Leave your contact details and our agent will connect with you shortly.</p>
           </div>
-          <button onclick="openModal('lead-settings-modal')" class="admin-only hidden bg-white/10 hover:bg-white/20 text-white p-2 rounded-md border border-white/20 text-xs"><i class="fa-solid fa-sliders"></i></button>
+          <button onclick="openModal('lead-settings-modal'); loadLeadsAdmin();" title="View inquiries" class="admin-only hidden bg-[#f1c40f] hover:bg-[#f39c12] text-[#003366] font-bold px-3 py-2 rounded-md text-xs whitespace-nowrap shadow"><i class="fa-solid fa-inbox mr-1"></i> Inquiries</button>
         </div>
         <form onsubmit="submitLeadForm(event)" class="space-y-3.5">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div><label class="block text-[11px] font-medium text-slate-300 mb-1 tracking-wider uppercase">Your Full Name</label><input type="text" id="lead-name" required placeholder="e.g. John Smith" class="w-full px-3.5 py-2.5 bg-white/10 border border-white/20 rounded-md text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#f1c40f] text-xs" /></div>
             <div><label class="block text-[11px] font-medium text-slate-300 mb-1 tracking-wider uppercase">Contact Number</label><input type="tel" id="lead-phone" required placeholder="e.g. +63 912 345 6789" class="w-full px-3.5 py-2.5 bg-white/10 border border-white/20 rounded-md text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#f1c40f] text-xs" /></div>
@@ -631,6 +632,7 @@
           <div><label class="block text-[11px] font-medium text-slate-300 mb-1 tracking-wider uppercase">Email Address</label><input type="email" id="lead-email" required placeholder="e.g. john@example.com" class="w-full px-3.5 py-2.5 bg-white/10 border border-white/20 rounded-md text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#f1c40f] text-xs" /></div>
           <div><label class="block text-[11px] font-medium text-slate-300 mb-1 tracking-wider uppercase">Message (Optional)</label><textarea id="lead-message" rows="2" placeholder="I am interested in learning about..." class="w-full px-3.5 py-2.5 bg-white/10 border border-white/20 rounded-md text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#f1c40f] text-xs"></textarea></div>
           <button type="submit" class="w-full py-3 bg-[#f1c40f] hover:bg-[#d4ac0d] text-[#003366] font-bold rounded-md shadow transition text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.99]"><i class="fa-solid fa-paper-plane"></i> Submit Request</button>
+          <p class="text-[10px] text-slate-400 text-center">By submitting, you agree to be contacted about your inquiry. Your details are kept private and are never shared.</p>
         </form>
       </div>
     </section>
@@ -676,6 +678,7 @@
         <p class="text-xs text-slate-500 mt-0.5">Leave your details to receive personalized property consultations.</p>
       </div>
       <form onsubmit="submitLeadForm(event, true)" class="space-y-3">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
         <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Full Name</label><input type="text" id="popup-lead-name" required placeholder="e.g. John Doe" class="w-full px-3 py-2 border border-slate-300 rounded-md text-xs focus:ring-1 focus:ring-[#003366] focus:outline-none" /></div>
         <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Contact Number</label><input type="tel" id="popup-lead-phone" required placeholder="e.g. +63 912 345 6789" class="w-full px-3 py-2 border border-slate-300 rounded-md text-xs focus:ring-1 focus:ring-[#003366] focus:outline-none" /></div>
         <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Email Address</label><input type="email" id="popup-lead-email" required placeholder="e.g. john@example.com" class="w-full px-3 py-2 border border-slate-300 rounded-md text-xs focus:ring-1 focus:ring-[#003366] focus:outline-none" /></div>
@@ -683,31 +686,35 @@
           <button type="button" onclick="closePopupModalAnimated('lead-popup-modal')" class="w-1/2 py-2 rounded-md border border-slate-300 text-slate-600 text-xs font-medium hover:bg-slate-50">Skip to Browse</button>
           <button type="submit" class="w-1/2 py-2 rounded-md bg-[#003366] hover:bg-[#002244] text-white text-xs font-semibold shadow active:scale-95 transition">Send Request</button>
         </div>
+        <p class="text-[10px] text-slate-400 text-center">By submitting, you agree to be contacted about your inquiry. Your details are kept private.</p>
       </form>
     </div>
   </div>
 
-  <!-- Lead settings -->
+  <!-- Inquiries (admin only; data is protected by Supabase Row Level Security) -->
+  <div id="share-menu-modal" onclick="if(event.target===this)closeModal('share-menu-modal')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl p-5 max-w-sm w-full shadow-2xl border border-slate-200">
+      <div class="flex justify-between items-start gap-3 mb-3">
+        <div><h3 class="text-base font-bold text-slate-800">Share this post</h3><p id="share-menu-title" class="text-xs text-slate-500 line-clamp-2 mt-0.5"></p></div>
+        <button type="button" onclick="closeModal('share-menu-modal')" class="text-slate-400 hover:text-slate-700 text-lg leading-none p-1" title="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="share-menu-targets" class="grid grid-cols-4 gap-1"></div>
+      <div class="flex gap-2 mt-4">
+        <input id="share-menu-url" readonly onclick="this.select()" class="flex-1 min-w-0 px-2.5 py-2 border border-slate-300 rounded-md text-xs text-slate-600 bg-slate-50" />
+        <button type="button" onclick="copyShareMenuLink()" class="px-3 py-2 rounded-md bg-[#003366] hover:bg-[#002244] text-white text-xs font-semibold whitespace-nowrap"><i class="fa-solid fa-link mr-1"></i> Copy link</button>
+      </div>
+      <button type="button" id="share-menu-more" onclick="nativeShareFromMenu()" class="hidden w-full mt-2 py-2 rounded-md border border-slate-300 text-slate-600 text-xs font-medium hover:bg-slate-50"><i class="fa-solid fa-ellipsis mr-1"></i> More apps…</button>
+    </div>
+  </div>
   <div id="lead-settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl p-6 max-w-lg w-full shadow-2xl border border-slate-200">
-      <h3 class="text-base font-bold text-slate-800 mb-1">Lead Capture & Integrations Settings</h3>
-      <p class="text-xs text-slate-500 mb-4">Configure recipient parameters, Google Sheets Apps Script URL, and optional Telegram Bot integrations.</p>
-      <form onsubmit="saveLeadSettings(event)" class="space-y-3.5">
-        <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Notification Email</label><input type="email" id="setting-lead-email" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-xs focus:ring-1 focus:ring-[#003366] focus:outline-none" /></div>
-        <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Notification Phone Number</label><input type="text" id="setting-lead-phone" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-xs focus:ring-1 focus:ring-[#003366] focus:outline-none" /></div>
-        <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Google Spreadsheet Webhook URL (Apps Script Endpoint)</label><input type="url" id="setting-sheet-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-md text-xs focus:ring-1 focus:ring-[#003366] focus:outline-none" /><span class="text-[10px] text-slate-400 mt-0.5 block">Captured form submissions will be encoded to this Google Sheet.</span></div>
-        <div class="border-t border-slate-200 pt-3">
-          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Telegram Bot Integration (Optional)</h4>
-          <div class="space-y-2">
-            <div><label class="block text-[10px] font-semibold text-slate-500 uppercase">Telegram Bot Token API</label><input type="text" id="setting-tg-token" placeholder="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ" class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-xs focus:ring-1 focus:ring-[#003366] focus:outline-none" /></div>
-            <div><label class="block text-[10px] font-semibold text-slate-500 uppercase">Telegram Chat ID</label><input type="text" id="setting-tg-chatid" placeholder="-1001234567890 or User ID" class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-xs focus:ring-1 focus:ring-[#003366] focus:outline-none" /></div>
-          </div>
-        </div>
-        <div class="flex gap-2.5 pt-2">
-          <button type="button" onclick="closeModal('lead-settings-modal')" class="w-1/2 py-2 rounded-md border border-slate-300 text-slate-600 text-xs font-medium">Cancel</button>
-          <button type="submit" class="w-1/2 py-2 rounded-md bg-[#003366] hover:bg-[#002244] text-white text-xs font-semibold shadow active:scale-95 transition">Save Integrations</button>
-        </div>
-      </form>
+    <div class="bg-white rounded-xl p-6 max-w-lg w-full shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
+      <h3 class="text-base font-bold text-slate-800 mb-1">Inquiries</h3>
+      <p class="text-xs text-slate-500 mb-4">Latest website inquiries. Only admins can see these. Telegram alerts are sent securely from the server.</p>
+      <div id="leads-admin-list" class="overflow-y-auto flex-1 space-y-2 text-xs pr-1"></div>
+      <div class="flex gap-2.5 pt-3">
+        <button type="button" onclick="loadLeadsAdmin()" class="w-1/2 py-2 rounded-md border border-slate-300 text-slate-600 text-xs font-medium hover:bg-slate-50">Refresh</button>
+        <button type="button" onclick="closeModal('lead-settings-modal')" class="w-1/2 py-2 rounded-md bg-[#003366] hover:bg-[#002244] text-white text-xs font-semibold shadow">Close</button>
+      </div>
     </div>
   </div>
 
@@ -720,8 +727,8 @@
         <p class="text-xs text-slate-500 mt-0.5">Enter credentials to get access.</p>
       </div>
       <form onsubmit="submitLogin(event)" class="space-y-3.5">
-        <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Username</label><input type="text" id="login-user" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-[#003366] focus:outline-none text-xs" /></div>
-        <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Password</label><input type="password" id="login-pass" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-[#003366] focus:outline-none text-xs" /></div>
+        <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Email</label><input type="email" id="login-user" autocomplete="username" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-[#003366] focus:outline-none text-xs" /></div>
+        <div><label class="block text-[11px] font-medium text-slate-600 mb-1 uppercase tracking-wider">Password</label><input type="password" id="login-pass" autocomplete="current-password" required class="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-[#003366] focus:outline-none text-xs" /></div>
         <p id="login-error" class="text-xs text-red-500 hidden text-center font-medium"></p>
         <div class="flex gap-2.5 pt-1">
           <button type="button" onclick="closeModal('login-modal')" class="w-1/2 py-2 rounded-md border border-slate-300 text-slate-600 text-xs font-medium hover:bg-slate-50">Cancel</button>
@@ -922,30 +929,133 @@
 
   <!-- Firebase -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, set, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-    const firebaseConfig = { apiKey: "AIzaSyCq9fPSLPMZ8p6Km4O4SvyB-OZNRMKS79s", authDomain: "dtr-online.firebaseapp.com", databaseURL: "https://dtr-online-default-rtdb.firebaseio.com", projectId: "dtr-online", storageBucket: "dtr-online.firebasestorage.app", messagingSenderId: "660180421531", appId: "1:660180421531:web:931d4e3fb183521bc9ef3e" };
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    window.db = db; window.ref = ref; window.set = set; window.push = push; window.remove = remove;
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+    // Only PUBLIC values belong here. Data is protected by Row Level Security in Supabase:
+    // anyone can read the site content, only admin accounts can change it, and leads are admin-only.
+    const SUPABASE_URL = "https://wubcupuuwxuzzxlgwcwl.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QVObAW3x-pk_xC2-gS9jXw_PsN0wMrP";
+    const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    window.sb = sb;
+    window.LEAD_ENDPOINT = SUPABASE_URL + "/functions/v1/submit-lead";
     window.isAdmin = false;
     window.blogPage = 1; window.blogPostsPerPage = 5; window.allBlogs = []; window.allListings = {}; window.allReels = []; window.allSocials = []; window.allFooterLinks = []; window.profileData = {}; window.globalSearchTerm = '';
     window.profileKeywordLinks = [ { keyword: "PL", name: "DS Pricelist", url: "https://urbandecahomesbatangas.com/pl" }, { keyword: "EC", name: "E-Calculator", url: "https://urbandecahomesbatangas.com/e-cal" }, { keyword: "SR", name: "Daily Sales Report", url: "https://urbandecahomesbatangas.com/salesreport" }, { keyword: "GC", name: "General Computations", url: "https://docs.google.com/spreadsheets/d/1AD2KlyHsBuOfE8voOaPYwaCQEHt-AIRUy0IOw9qTx2U/edit?gid=0#gid=0" }, { keyword: "TH", name: "Tracker Hub", url: "https://urbandecahomesbatangas.com/tracker-hub" }, { keyword: "IH", name: "Inventory Host", url: "https://docs.google.com/spreadsheets/d/1oc4VaogQ_50WeGWiUd0U9c8pMBT-LyWaC8IboNFPr5k/edit?gid=1669256709#gid=1669256709" }, { keyword: "CD", name: "Comm-Dis", url: "https://urbandecahomesbatangas.com/comdis" }, { keyword: "GD", name: "Google Drive", url: "https://urbandecahomesbatangas.com/members" } ];
-    window.leadSettings = { email: 'agent@example.com', phone: '+1234567890', sheetUrl: '', tgToken: '', tgChatId: '' };
     let swiperInstance = null;
     document.getElementById('year').innerText = new Date().getFullYear();
     document.getElementById('menu-year').innerText = new Date().getFullYear();
     let loadedSections = { profile: false, listings: false, reels: false, blogs: false, socials: false, footer: false };
     function checkDataLoaded(section) { loadedSections[section] = true; if (Object.values(loadedSections).every(Boolean)) { const loader = document.getElementById('loading-screen'); if (loader) { loader.classList.add('opacity-0'); setTimeout(() => { loader.style.display = 'none'; }, 500); } } }
     setTimeout(() => { openPopupModalAnimated('lead-popup-modal'); }, 2000);
-    onValue(ref(db, 'leadSettings'), (snapshot) => { const data = snapshot.val(); if(data) { window.leadSettings = data; document.getElementById('setting-lead-email').value = data.email || ''; document.getElementById('setting-lead-phone').value = data.phone || ''; document.getElementById('setting-sheet-url').value = data.sheetUrl || ''; document.getElementById('setting-tg-token').value = data.tgToken || ''; document.getElementById('setting-tg-chatid').value = data.tgChatId || ''; } });
     function updatePageMetaTags(name, bio) { const agentName = name || 'Agentech'; const tagline = bio || 'Licensed Real Estate Broker | Helping you find your dream home & high-yield real estate investments'; document.title = agentName; const metaTitle = document.getElementById('meta-doc-title'); if (metaTitle) metaTitle.innerText = agentName; const metaDesc = document.getElementById('meta-doc-desc'); if (metaDesc) metaDesc.setAttribute('content', tagline); const ogTitle = document.getElementById('og-title'); if (ogTitle) ogTitle.setAttribute('content', agentName); const ogDesc = document.getElementById('og-desc'); if (ogDesc) ogDesc.setAttribute('content', tagline); const twTitle = document.getElementById('tw-title'); if (twTitle) twTitle.setAttribute('content', agentName); const twDesc = document.getElementById('tw-desc'); if (twDesc) twDesc.setAttribute('content', tagline); }
-    onValue(ref(db, 'profile'), (snapshot) => { const data = snapshot.val() || {}; window.profileData = data; if(data.cover) { document.getElementById('cover-photo').src = data.cover; document.getElementById('og-image').setAttribute('content', data.cover); document.getElementById('tw-image').setAttribute('content', data.cover); } if(data.avatar) document.getElementById('profile-photo').src = data.avatar; if(data.name) { document.getElementById('profile-name').innerText = data.name; document.getElementById('menu-brand').innerText = data.name; } if(data.bio) document.getElementById('profile-bio').innerText = data.bio; updatePageMetaTags(data.name, data.bio); if(data.email) { document.getElementById('contact-email').href = `mailto:${data.email}`; if(!window.leadSettings.email) window.leadSettings.email = data.email; } if(data.phone) { document.getElementById('contact-phone').href = `tel:${data.phone}`; if(!window.leadSettings.phone) window.leadSettings.phone = data.phone; } checkDataLoaded('profile'); });
-    onValue(ref(db, 'listings'), (snapshot) => { const data = snapshot.val() || {}; window.allListings = data; renderListings(data, window.globalSearchTerm.trim().toLowerCase()); checkDataLoaded('listings'); });
-    onValue(ref(db, 'reels'), (snapshot) => { const data = snapshot.val() || {}; const arr = Array.isArray(data) ? data : Object.entries(data).map(([key, val]) => ({ id: key, ...val })); window.allReels = arr; renderReels(arr, window.globalSearchTerm.trim().toLowerCase()); checkDataLoaded('reels'); });
-    onValue(ref(db, 'blogs'), (snapshot) => { const data = snapshot.val() || {}; const sorted = Object.entries(data).map(([key, val]) => ({ id: key, ...val })).sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0)); window.allBlogs = sorted; renderBlogFeed(); checkDataLoaded('blogs'); });
-    onValue(ref(db, 'socials'), (snapshot) => { const data = snapshot.val() || {}; const arr = Array.isArray(data) ? data : Object.entries(data).map(([key, val]) => ({ id: key, ...val })); window.allSocials = arr; renderSocials(arr); checkDataLoaded('socials'); });
-    onValue(ref(db, 'footer'), (snapshot) => { const data = snapshot.val(); if(data) { if(data.logo) document.getElementById('footer-logo').src = data.logo; if(data.brand) document.getElementById('footer-brand-name').innerText = data.brand; if(data.about) document.getElementById('footer-about').innerText = data.about; if(data.links) { const arr = Array.isArray(data.links) ? data.links : Object.entries(data.links).map(([k, v]) => ({ id: k, ...v })); window.allFooterLinks = arr; renderFooterLinks(arr); } } checkDataLoaded('footer'); });
+
+    // ===== Loaders: read Supabase tables into the same shapes the page used with Firebase =====
+    const byOrder = (a, b) => ((a.sort_order ?? 0) - (b.sort_order ?? 0)) || String(a.created_at || '').localeCompare(String(b.created_at || ''));
+    async function q(table) { const { data, error } = await sb.from(table).select('*'); if (error) { console.error('Load failed:', table, error.message); return []; } return data || []; }
+    const term = () => window.globalSearchTerm.trim().toLowerCase();
+    const loaders = {
+      async profile() {
+        const [data = {}] = await q('profile'); window.profileData = data;
+        if (data.cover) { document.getElementById('cover-photo').src = data.cover; document.getElementById('og-image').setAttribute('content', data.cover); document.getElementById('tw-image').setAttribute('content', data.cover); }
+        if (data.avatar) document.getElementById('profile-photo').src = data.avatar;
+        if (data.name) { document.getElementById('profile-name').innerText = data.name; document.getElementById('menu-brand').innerText = data.name; }
+        if (data.bio) document.getElementById('profile-bio').innerText = data.bio;
+        updatePageMetaTags(data.name, data.bio);
+        if (data.email) document.getElementById('contact-email').href = `mailto:${data.email}`;
+        if (data.phone) document.getElementById('contact-phone').href = `tel:${data.phone}`;
+        checkDataLoaded('profile');
+      },
+      async listings() {
+        const [rows, faqs] = await Promise.all([q('listings'), q('listing_faqs')]);
+        const obj = {};
+        rows.sort(byOrder).forEach(r => { obj[r.id] = { name: r.name, location: r.location, tcp: r.tcp, amort: r.amort, desc: r.description, photos: r.photos || [], customButtons: r.custom_buttons || [] }; });
+        faqs.sort(byOrder).forEach(f => { const l = obj[f.listing_id]; if (l) { l.faqs = l.faqs || {}; l.faqs[f.id] = { q: f.question, a: f.answer }; } });
+        window.allListings = obj; renderListings(obj, term()); checkDataLoaded('listings');
+      },
+      async reels() {
+        const arr = (await q('reels')).sort(byOrder).map(r => ({ id: r.id, title: r.title, url: r.url }));
+        window.allReels = arr; renderReels(arr, term()); checkDataLoaded('reels');
+      },
+      async blogs() {
+        const arr = (await q('blogs')).map(b => ({ id: b.id, title: b.title, caption: b.caption, images: b.images || [], timestamp: Number(b.timestamp) || 0, slug: b.slug || '' })).sort((a, b) => b.timestamp - a.timestamp);
+        window.allBlogs = arr; renderBlogFeed(); checkDataLoaded('blogs');
+      },
+      async socials() {
+        const arr = (await q('socials')).sort(byOrder).map(s => ({ id: s.id, name: s.name, icon: s.icon, url: s.url }));
+        window.allSocials = arr; renderSocials(arr); checkDataLoaded('socials');
+      },
+      async footer() {
+        const [[data = {}], links] = await Promise.all([q('footer'), q('footer_links')]);
+        if (data.logo) document.getElementById('footer-logo').src = data.logo;
+        if (data.brand) document.getElementById('footer-brand-name').innerText = data.brand;
+        if (data.about) document.getElementById('footer-about').innerText = data.about;
+        const arr = links.sort(byOrder).map(l => ({ id: l.id, label: l.label, url: l.url }));
+        window.allFooterLinks = arr; renderFooterLinks(arr); checkDataLoaded('footer');
+      },
+    };
+    Object.entries(loaders).forEach(([name, load]) => load().catch(err => { console.error(err); checkDataLoaded(name); }));
+
+    // ===== Adapter: the page's existing Firebase-style calls (set/push/remove on paths) mapped to Supabase tables =====
+    const ref = (_db, path) => ({ path });
+    const push = (r) => ({ path: `${r.path}/-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}` });
+    async function run(query) { const { data, error } = await query.select('id'); if (error) throw error; if (!data || !data.length) throw new Error('permission: nothing was saved'); }
+    function writeFailed(err) {
+      console.error(err);
+      alert(/row-level security|JWT|permission|401|403/i.test(err.message || '') ? 'Not allowed. Please log in again as admin.' : 'Save failed: ' + (err.message || err));
+    }
+    async function set(r, v) {
+      const [root, a, b, c] = r.path.split('/');
+      try {
+        if (root === 'profile' && a) await run(sb.from('profile').update({ [a]: v }).eq('id', 1));
+        else if (root === 'footer' && a === 'links' && b) await run(sb.from('footer_links').upsert({ id: b, label: v.label, url: v.url, sort_order: window.allFooterLinks.length }));
+        else if (root === 'footer' && a) await run(sb.from('footer').update({ [a]: v }).eq('id', 1));
+        else if (root === 'listings' && a && !b) {
+          const row = { name: v.name, location: v.location, tcp: v.tcp, amort: v.amort, description: v.desc, photos: v.photos || [], custom_buttons: v.customButtons || [] };
+          if (window.allListings[a]) await run(sb.from('listings').update(row).eq('id', a));
+          else await run(sb.from('listings').insert({ id: a, ...row, sort_order: Object.keys(window.allListings).length }));
+        }
+        else if (root === 'listings' && b === 'photos') await run(sb.from('listings').update({ photos: v || [] }).eq('id', a));
+        else if (root === 'listings' && b === 'faqs' && !c) await Promise.all(Object.keys(v || {}).map((fid, i) => run(sb.from('listing_faqs').update({ sort_order: i }).eq('id', fid))));
+        else if (root === 'listings' && b === 'faqs' && c) await run(sb.from('listing_faqs').upsert({ id: c, listing_id: a, question: v.q, answer: v.a, sort_order: Object.keys((window.allListings[a] || {}).faqs || {}).length }));
+        else if (root === 'reels' && !a) await Promise.all((v || []).map((rl, i) => run(sb.from('reels').update({ title: rl.title, url: rl.url, sort_order: i }).eq('id', rl.id))));
+        else if (root === 'reels' && a) await run(sb.from('reels').insert({ id: a, title: v.title, url: v.url, sort_order: window.allReels.length }));
+        else if (root === 'blogs' && a) await run(sb.from('blogs').upsert({ id: a, title: v.title, caption: v.caption, images: v.images || [], timestamp: v.timestamp || Date.now() }));
+        else if (root === 'socials' && a) await run(sb.from('socials').insert({ id: a, name: v.name, icon: v.icon, url: v.url, sort_order: window.allSocials.length }));
+        else throw new Error('Unsupported path: ' + r.path);
+      } catch (err) { writeFailed(err); throw err; }
+      await loaders[root]();
+      if (root === 'blogs') publishNewsPages();
+    }
+    async function remove(r) {
+      const [root, a, b, c] = r.path.split('/');
+      const table = root === 'listings' && b === 'faqs' ? 'listing_faqs' : root === 'footer' && a === 'links' ? 'footer_links' : root;
+      const id = table === 'listing_faqs' ? c : table === 'footer_links' ? b : a;
+      try {
+        if (!['listings', 'listing_faqs', 'reels', 'blogs', 'socials', 'footer_links'].includes(table) || !id) throw new Error('Unsupported path: ' + r.path);
+        await run(sb.from(table).delete().eq('id', id));
+      } catch (err) { writeFailed(err); throw err; }
+      await loaders[root]();
+      if (root === 'blogs') publishNewsPages();
+    }
+    // Rebuilds the /news/<post>/ share pages on the live site (about 1-2 minutes). Admin login required.
+    async function publishNewsPages() {
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) return;
+        const res = await fetch(SUPABASE_URL + '/functions/v1/publish-news', { method: 'POST', headers: { 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_PUBLISHABLE_KEY } });
+        if (res.ok && window.showCopyToast) showCopyToast('Saved. The post share link will update in 1-2 minutes.');
+        else console.warn('publish-news failed', res.status);
+      } catch (err) { console.warn('publish-news failed', err); }
+    }
+    window.db = sb; window.ref = ref; window.set = set; window.push = push; window.remove = remove;
+
+    // ===== Admin session (Supabase Auth). The admin list lives in the database, not in this page. =====
+    async function refreshAdmin() {
+      const { data: { session } } = await sb.auth.getSession();
+      let admin = false;
+      if (session) { const { data } = await sb.rpc('is_admin'); admin = data === true; }
+      if (admin !== window.isAdmin) { window.isAdmin = admin; updateAdminUI(); }
+    }
+    sb.auth.onAuthStateChange(() => { setTimeout(refreshAdmin, 0); });
     window.initSwiper = function() { if(swiperInstance) swiperInstance.destroy(); swiperInstance = new Swiper('.reelsSwiper', { slidesPerView:1.2, spaceBetween:14, pagination: { el: '.swiper-pagination', clickable: true }, navigation: { nextEl: '#reels-next-btn', prevEl: '#reels-prev-btn' }, speed:400, breakpoints:{480:{slidesPerView:1.8,spaceBetween:16},640:{slidesPerView:2.4,spaceBetween:18},1024:{slidesPerView:3.5,spaceBetween:20}}, touchRatio:1.2, resistance:true, resistanceRatio:.85 }); swiperInstance.on('slideChange', function () { window.stopAllReelVideos(); }); };
     window.initIconPicker = function() { const icons = [ { name:'Facebook', class:'fa-brands fa-facebook-f' }, { name:'Messenger', class:'fa-brands fa-facebook-messenger' }, { name:'Instagram', class:'fa-brands fa-instagram' }, { name:'WhatsApp', class:'fa-brands fa-whatsapp' }, { name:'TikTok', class:'fa-brands fa-tiktok' }, { name:'YouTube', class:'fa-brands fa-youtube' }, { name:'Telegram', class:'fa-brands fa-telegram' }, { name:'Viber', class:'fa-brands fa-viber' }, { name:'LinkedIn', class:'fa-brands fa-linkedin-in' }, { name:'X / Twitter', class:'fa-brands fa-x-twitter' }, { name:'Globe / Website', class:'fa-solid fa-globe' }, { name:'Envelope Email', class:'fa-solid fa-envelope' } ]; const container = document.getElementById('icon-picker-container'); if(!container) return; container.innerHTML = ''; icons.forEach((icon, idx) => { const btn = document.createElement('button'); btn.type='button'; btn.className=`p-2 rounded-md border flex items-center justify-center text-slate-700 hover:bg-[#003366] hover:text-white transition ${idx===0?'border-[#003366] bg-[#003366]/10 text-[#003366]':'border-slate-200'}`; btn.innerHTML=`<i class="${icon.class} text-xs"></i>`; btn.onclick=()=>{ document.querySelectorAll('#icon-picker-container button').forEach(b=>{ b.classList.remove('border-[#003366]','bg-[#003366]/10','text-[#003366]'); b.classList.add('border-slate-200'); }); btn.classList.add('border-[#003366]','bg-[#003366]/10','text-[#003366]'); document.getElementById('social-icon').value=icon.class; }; container.appendChild(btn); if(idx===0) document.getElementById('social-icon').value=icon.class; }); };
     window.initIconPicker();
@@ -992,9 +1102,8 @@
     }
 
     function getBlogShareUrl(post) {
-      const slug = slugify(post.title || 'post');
-      const baseUrl = window.location.origin + window.location.pathname;
-      return baseUrl + '?post=' + encodeURIComponent(post.id) + '&slug=' + encodeURIComponent(slug);
+      if (post.slug) return 'https://urbandecahomesbatangas.com/news/' + encodeURIComponent(post.slug) + '/';
+      return 'https://urbandecahomesbatangas.com/?post=' + encodeURIComponent(post.id);
     }
 
     function shareBlogPost(id) {
@@ -1012,15 +1121,40 @@
         image: featuredImage
       };
 
-      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
-        navigator.share(shareData).then(() => {
-          showCopyToast('Post shared successfully!');
-        }).catch(() => {
-          copyShareLinkToClipboard(shareData, featuredImage);
-        });
-      } else {
-        copyShareLinkToClipboard(shareData, featuredImage);
-      }
+      openShareMenu(shareData);
+    }
+
+    // ===== SHARE MENU (per post) =====
+    window.currentShare = null;
+    function openShareMenu(shareData) {
+      window.currentShare = shareData;
+      const u = encodeURIComponent(shareData.url), t = encodeURIComponent(shareData.title);
+      const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const targets = [
+        { name: 'Facebook', icon: 'fa-brands fa-facebook-f', color: '#1877F2', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+        mobile ? { name: 'Messenger', icon: 'fa-brands fa-facebook-messenger', color: '#0084FF', href: `fb-messenger://share/?link=${u}` } : null,
+        { name: 'WhatsApp', icon: 'fa-brands fa-whatsapp', color: '#25D366', href: `https://wa.me/?text=${t}%20${u}` },
+        mobile ? { name: 'Viber', icon: 'fa-brands fa-viber', color: '#7360F2', href: `viber://forward?text=${t}%20${u}` } : null,
+        { name: 'Telegram', icon: 'fa-brands fa-telegram', color: '#26A5E4', href: `https://t.me/share/url?url=${u}&text=${t}` },
+        { name: 'X', icon: '', color: '#000000', href: `https://twitter.com/intent/tweet?url=${u}&text=${t}` },
+        { name: 'LinkedIn', icon: 'fa-brands fa-linkedin-in', color: '#0A66C2', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+        { name: 'Email', icon: 'fa-solid fa-envelope', color: '#64748B', href: `mailto:?subject=${t}&body=${t}%0A%0A${u}` },
+      ].filter(Boolean);
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      document.getElementById('share-menu-title').innerText = shareData.title;
+      document.getElementById('share-menu-url').value = shareData.url;
+      document.getElementById('share-menu-targets').innerHTML = targets.map(x => `<a href="${esc(x.href)}" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-slate-50 transition"><span class="w-11 h-11 rounded-full flex items-center justify-center text-white text-lg shadow-sm" style="background:${x.color}">${x.icon ? `<i class="${x.icon}"></i>` : '<b class="text-base">𝕏</b>'}</span><span class="text-[11px] font-medium text-slate-600">${x.name}</span></a>`).join('');
+      document.getElementById('share-menu-more').classList.toggle('hidden', !navigator.share);
+      openModal('share-menu-modal');
+    }
+    function copyShareMenuLink() {
+      const url = window.currentShare ? window.currentShare.url : '';
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => showCopyToast('🔗 Link copied!')).catch(() => fallbackCopyText(url));
+      else fallbackCopyText(url);
+    }
+    function nativeShareFromMenu() {
+      const d = window.currentShare; if (!d || !navigator.share) return;
+      navigator.share({ title: d.title, text: d.title, url: d.url }).catch(() => {});
     }
 
     function copyShareLinkToClipboard(shareData, featuredImage) {
@@ -1084,8 +1218,8 @@
     function closeModal(id) { const modal = document.getElementById(id); if(modal) modal.classList.add('hidden'); }
     function openPopupModalAnimated(id) { const modal = document.getElementById(id); const card = document.getElementById('lead-popup-card'); if (modal && card) { modal.classList.remove('hidden'); card.classList.remove('popup-animate-out'); card.classList.add('popup-animate-in'); } }
     function closePopupModalAnimated(id) { const modal = document.getElementById(id); const card = document.getElementById('lead-popup-card'); if (modal && card) { card.classList.remove('popup-animate-in'); card.classList.add('popup-animate-out'); setTimeout(() => { modal.classList.add('hidden'); card.classList.remove('popup-animate-out'); }, 300); } else { closeModal(id); } }
-    function handleAuthClick() { if(window.isAdmin) { window.isAdmin = false; updateAdminUI(); alert('Logged out from admin mode.'); } else { openModal('login-modal'); } }
-    function submitLogin(e) { e.preventDefault(); const user = document.getElementById('login-user').value.trim(); const pass = document.getElementById('login-pass').value.trim(); const errEl = document.getElementById('login-error'); if(user === "cmbp1613" && pass === "001122") { window.isAdmin = true; errEl.classList.add('hidden'); closeModal('login-modal'); document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; updateAdminUI(); } else { errEl.innerText = "Invalid Admin Credentials."; errEl.classList.remove('hidden'); } }
+    async function handleAuthClick() { if(window.isAdmin) { await window.sb.auth.signOut(); window.isAdmin = false; updateAdminUI(); alert('Logged out from admin mode.'); } else { openModal('login-modal'); } }
+    async function submitLogin(e) { e.preventDefault(); const email = document.getElementById('login-user').value.trim(); const pass = document.getElementById('login-pass').value; const errEl = document.getElementById('login-error'); const btn = e.submitter; if (btn) btn.disabled = true; const showErr = (m) => { errEl.innerText = m; errEl.classList.remove('hidden'); }; try { const { error } = await window.sb.auth.signInWithPassword({ email, password: pass }); if (error) return showErr(error.status === 400 ? 'Invalid email or password.' : ('Login error: ' + (error.message || 'network problem'))); const { data: ok } = await window.sb.rpc('is_admin'); if (ok !== true) { await window.sb.auth.signOut(); return showErr('This account is not an administrator.'); } window.isAdmin = true; errEl.classList.add('hidden'); closeModal('login-modal'); document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; updateAdminUI(); } finally { if (btn) btn.disabled = false; } }
     function updateAdminUI() { const adminElements = document.querySelectorAll('.admin-only'); const menuAuthLabel = document.getElementById('menu-auth-label'); const menuAuthBtn = document.getElementById('menu-auth-btn'); if(window.isAdmin) { adminElements.forEach(el => el.classList.remove('hidden')); if (menuAuthLabel) menuAuthLabel.innerText = "Logout"; if (menuAuthBtn) { menuAuthBtn.className = "w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-xs font-bold transition text-red-600 bg-red-50 hover:bg-red-100"; } } else { adminElements.forEach(el => el.classList.add('hidden')); if (menuAuthLabel) menuAuthLabel.innerText = "Login"; if (menuAuthBtn) { menuAuthBtn.className = "w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-xs font-bold transition text-emerald-600 bg-emerald-50 hover:bg-emerald-100"; } } if(window.allBlogs) renderBlogFeed(); if(window.allListings) renderListings(window.allListings, window.globalSearchTerm.trim().toLowerCase()); if(window.allReels) renderReels(window.allReels, window.globalSearchTerm.trim().toLowerCase()); if(window.allSocials) renderSocials(window.allSocials); if(window.allFooterLinks) renderFooterLinks(window.allFooterLinks); if(window.renderTestimonials) renderTestimonials(); }
     function editProfileField(type) { if(!window.isAdmin) return; if(type === 'cover') { const url = prompt("Enter Cover Photo URL:"); if(url) window.set(window.ref(window.db, 'profile/cover'), url); } else if(type === 'avatar') { const url = prompt("Enter Profile Photo URL:"); if(url) window.set(window.ref(window.db, 'profile/avatar'), url); } else if(type === 'name') { const name = prompt("Enter Agent Name:"); if(name) window.set(window.ref(window.db, 'profile/name'), name); } else if(type === 'bio') { const bio = prompt("Enter Bio Details:"); if(bio) window.set(window.ref(window.db, 'profile/bio'), bio); } else if(type === 'contact') { const email = prompt("Enter Contact Email:"); const phone = prompt("Enter Contact Phone Number:"); if(email) window.set(window.ref(window.db, 'profile/email'), email); if(phone) window.set(window.ref(window.db, 'profile/phone'), phone); } }
     function addCustomButtonInputRow(label = '', url = '') { const container = document.getElementById('custom-buttons-inputs'); const row = document.createElement('div'); row.className = 'flex gap-1.5 items-center custom-btn-row p-1 bg-slate-50 border border-slate-200 rounded-md'; row.innerHTML = `<div class="flex flex-col gap-0.5"><button type="button" onclick="moveCustomButtonRow(this, -1)" class="text-slate-400 hover:text-slate-600 text-[10px]" title="Move Up"><i class="fa-solid fa-chevron-up"></i></button><button type="button" onclick="moveCustomButtonRow(this, 1)" class="text-slate-400 hover:text-slate-600 text-[10px]" title="Move Down"><i class="fa-solid fa-chevron-down"></i></button></div><input type="text" placeholder="Button Label" value="${label}" class="w-1/2 px-2.5 py-1.5 border border-slate-300 rounded-md text-xs btn-label focus:outline-none focus:ring-1 focus:ring-[#003366]"><input type="url" placeholder="URL" value="${url}" class="w-1/2 px-2.5 py-1.5 border border-slate-300 rounded-md text-xs btn-url focus:outline-none focus:ring-1 focus:ring-[#003366]"><button type="button" onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-700 p-1.5 text-xs"><i class="fa-solid fa-trash"></i></button>`; container.appendChild(row); }
@@ -1211,8 +1345,9 @@
     document.addEventListener('keydown', function(event) { const input = document.getElementById('global-search'); if (event.key === 'Enter' && document.activeElement === input) { const match = getProfileKeywordMatch(input.value); if (match) { event.preventDefault(); openProfileKeyword(match.keyword); } } });
     function saveSocial(e) { e.preventDefault(); const name = document.getElementById('social-name').value; const icon = document.getElementById('social-icon').value; const url = document.getElementById('social-url').value; const newRef = window.push(window.ref(window.db, 'socials')); window.set(newRef, { name, icon, url }).then(() => { closeModal('social-modal'); e.target.reset(); }); }
     function renderSocials(socials) { const container = document.getElementById('socials-container'); container.innerHTML = ''; if(!socials || socials.length === 0) { container.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400 text-xs">No social links configured.</div>`; return; } socials.forEach(s => { const item = document.createElement('div'); item.className = "relative group"; item.innerHTML = `${window.isAdmin ? `<button onclick="deleteItem('socials/${s.id}')" class="absolute -top-1.5 -right-1.5 bg-red-600 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center shadow z-20 opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-xmark"></i></button>` : ''}<a href="${s.url}" target="_blank" class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:border-[#003366] hover:bg-slate-50 transition shadow-sm hover-lift"><div class="w-8 h-8 rounded-md bg-[#003366]/10 text-[#003366] flex items-center justify-center flex-shrink-0"><i class="${s.icon || 'fa-solid fa-link'} text-sm"></i></div><span class="text-xs font-semibold text-slate-700 truncate">${s.name}</span></a>`; container.appendChild(item); }); }
-    function submitLeadForm(e, isPopup = false) { e.preventDefault(); const name = isPopup ? document.getElementById('popup-lead-name').value : document.getElementById('lead-name').value; const phone = isPopup ? document.getElementById('popup-lead-phone').value : document.getElementById('lead-phone').value; const email = isPopup ? document.getElementById('popup-lead-email').value : document.getElementById('lead-email').value; const message = isPopup ? 'Submitted via popup window' : (document.getElementById('lead-message').value || 'No message provided.'); const payload = { name, phone, email, message, timestamp: new Date().toISOString() }; const leadRef = window.push(window.ref(window.db, 'leads')); window.set(leadRef, payload); if(window.leadSettings.sheetUrl) { fetch(window.leadSettings.sheetUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }).catch(err => console.log('Sheet integration error:', err)); } if(window.leadSettings.tgToken && window.leadSettings.tgChatId) { const tgMsg = `<b>New Inquiry Received!</b>\n\n<b>Name:</b> ${name}\n<b>Phone:</b> ${phone}\n<b>Email:</b> ${email}\n<b>Message:</b> ${message}`; fetch(`https://api.telegram.org/bot${window.leadSettings.tgToken}/sendMessage`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ chat_id: window.leadSettings.tgChatId, text: tgMsg, parse_mode:'HTML' }) }).catch(err => console.log('Telegram integration error:', err)); } alert('Thank you! Your request has been sent successfully.'); e.target.reset(); if(isPopup) closePopupModalAnimated('lead-popup-modal'); }
-    function saveLeadSettings(e) { e.preventDefault(); const email = document.getElementById('setting-lead-email').value; const phone = document.getElementById('setting-lead-phone').value; const sheetUrl = document.getElementById('setting-sheet-url').value; const tgToken = document.getElementById('setting-tg-token').value; const tgChatId = document.getElementById('setting-tg-chatid').value; window.set(window.ref(window.db, 'leadSettings'), { email, phone, sheetUrl, tgToken, tgChatId }).then(() => { closeModal('lead-settings-modal'); alert('Lead & Integration settings updated!'); }); }
+    async function submitLeadForm(e, isPopup = false) { e.preventDefault(); const form = e.target; const val = (id) => (document.getElementById(id)?.value || '').trim(); const payload = { name: val(isPopup ? 'popup-lead-name' : 'lead-name'), phone: val(isPopup ? 'popup-lead-phone' : 'lead-phone'), email: val(isPopup ? 'popup-lead-email' : 'lead-email'), message: isPopup ? 'Submitted via popup window' : (val('lead-message') || 'No message provided.'), source: isPopup ? 'popup' : 'form', website: form.querySelector('input[name="website"]')?.value || '' }; const btn = form.querySelector('button[type="submit"]'); if (btn) btn.disabled = true; try { const r = await fetch(window.LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); const res = await r.json().catch(() => ({})); if (!r.ok || !res.ok) throw new Error(res.error || 'Something went wrong. Please try again.'); alert('Thank you! Your request has been sent successfully.'); form.reset(); if (isPopup) closePopupModalAnimated('lead-popup-modal'); } catch (err) { alert(err.message || 'Could not send your request. Please try again.'); } finally { if (btn) btn.disabled = false; } }
+    async function deleteLead(btn) { const id = btn.dataset.id; if (!id || !confirm(`Delete the inquiry from "${btn.dataset.name}"? This cannot be undone.`)) return; btn.disabled = true; const { data, error } = await window.sb.from('leads').delete().eq('id', id).select('id'); if (error || !data || !data.length) { btn.disabled = false; alert('Not allowed. Please log in again as admin.'); return; } loadLeadsAdmin(); }
+    async function loadLeadsAdmin() { const box = document.getElementById('leads-admin-list'); if (!box) return; box.innerHTML = '<p class="text-slate-400">Loading…</p>'; const { data, error } = await window.sb.from('leads').select('id,name,phone,email,message,source,created_at').order('created_at', { ascending: false }).limit(200); if (error) { box.innerHTML = '<p class="text-red-500">Could not load inquiries. Please log in again.</p>'; return; } if (!data.length) { box.innerHTML = '<p class="text-slate-400">No inquiries yet.</p>'; return; } const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); box.innerHTML = data.map(l => `<div class="border border-slate-200 rounded-md p-2.5"><div class="flex justify-between items-start gap-2"><b class="text-slate-800">${esc(l.name)}</b><div class="flex items-center gap-2"><span class="text-[10px] text-slate-400 whitespace-nowrap">${esc(new Date(l.created_at).toLocaleString())}</span><button type="button" data-id="${esc(l.id)}" data-name="${esc(l.name)}" onclick="deleteLead(this)" title="Delete inquiry" class="text-slate-400 hover:text-red-600 text-xs p-0.5"><i class="fa-solid fa-trash"></i></button></div></div><div class="text-slate-600 mt-0.5">${l.phone ? `<a class="text-[#003366] hover:underline" href="tel:${esc(l.phone)}">${esc(l.phone)}</a>` : ''}${l.phone && l.email ? ' · ' : ''}${l.email ? `<a class="text-[#003366] hover:underline" href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : ''}</div><div class="text-slate-500 mt-1 whitespace-pre-line">${esc(l.message)}</div></div>`).join(''); }
     function editFooterDetails() { if(!window.isAdmin) return; const logo = prompt("Enter Footer Logo URL:"); const brand = prompt("Enter Brand / Realty Name:"); const about = prompt("Enter Short Footer Bio/About:"); if(logo) window.set(window.ref(window.db, 'footer/logo'), logo); if(brand) window.set(window.ref(window.db, 'footer/brand'), brand); if(about) window.set(window.ref(window.db, 'footer/about'), about); }
     function saveFooterLink(e) { e.preventDefault(); const label = document.getElementById('footlink-label').value; const url = document.getElementById('footlink-url').value; const newRef = window.push(window.ref(window.db, 'footer/links')); window.set(newRef, { label, url }).then(() => { closeModal('footer-link-modal'); e.target.reset(); }); }
     function renderFooterLinks(links) { const container = document.getElementById('footer-links-container'); container.innerHTML = ''; if(!links || links.length === 0) { container.innerHTML = `<li class="text-slate-500 italic">No links added</li>`; return; } links.forEach(l => { const li = document.createElement('li'); li.className = "flex items-center justify-between group"; li.innerHTML = `<a href="${l.url}" target="_blank" class="hover:text-[#f1c40f] transition flex items-center gap-1"><i class="fa-solid fa-chevron-right text-[9px] text-[#f1c40f]"></i><span>${l.label}</span></a>${window.isAdmin ? `<button onclick="deleteItem('footer/links/${l.id}')" class="text-red-400 hover:text-red-600 text-[10px] opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-trash"></i></button>` : ''}`; container.appendChild(li); }); }
