@@ -162,6 +162,54 @@
         .form-label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: var(--dashboard-text-main); }
         .form-input { width: 100%; padding: 10px 12px; border: 1px solid var(--dashboard-card-border); background: #ffffff; color: var(--dashboard-text-main); border-radius: 6px; font-size: 15px; outline-color: var(--accent-gold); }
 
+        /* ---- Access levels: visitor / pending / member (approved) / admin ---- */
+        body:not(.is-member) .member-only { display: none !important; }
+        body:not(.is-admin) .admin-only { display: none !important; }
+        body:not(.is-member) .amt-col { display: none !important; }
+        .icon-btn.login-btn { width: auto; padding: 0 14px; gap: 8px; font-weight: 600; font-size: 14px; }
+        .login-btn.outline { background: #ffffff; color: var(--accent-gold); border: 1px solid var(--accent-gold); }
+        .login-btn.outline:hover { background: var(--accent-gold); color: #ffffff; }
+        .badge-count { background: #ef4444; color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 6px; }
+        .notice-bar { display: none; margin: 20px 0 0; padding: 12px 16px; border-radius: 10px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 14px; align-items: center; gap: 10px; }
+
+        /* ---- Login portal ---- */
+        .auth-card { max-width: 420px !important; height: auto !important; border-radius: 16px !important; }
+        .auth-hero { background: linear-gradient(135deg, var(--primary-navy), var(--bg-dark)); color: #fff; padding: 26px 24px 22px; text-align: center; position: relative; }
+        .auth-logo { width: 52px; height: 52px; border-radius: 14px; background: var(--accent-gold); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 10px; }
+        .auth-hero h2 { font-size: 20px; font-weight: 700; margin: 0; }
+        .auth-hero p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+        .auth-close { position: absolute; top: 8px; right: 14px; background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; opacity: 0.8; }
+        .auth-tabs { display: flex; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 18px; }
+        .auth-tab { flex: 1; border: none; background: none; padding: 9px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--dashboard-text-muted); cursor: pointer; }
+        .auth-tab.active { background: #fff; color: var(--accent-gold); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+        .auth-field { position: relative; margin-bottom: 14px; }
+        .auth-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--dashboard-text-main); }
+        .auth-field .fa-fw { position: absolute; left: 13px; bottom: 15px; color: var(--dashboard-text-muted); font-size: 14px; }
+        .auth-field input { width: 100%; padding: 11px 40px 11px 38px; border: 1px solid var(--dashboard-card-border); border-radius: 10px; font-size: 15px; outline: none; transition: 0.2s; }
+        .auth-field input:focus { border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15); }
+        .auth-eye { position: absolute; right: 8px; bottom: 8px; border: none; background: none; color: var(--dashboard-text-muted); cursor: pointer; padding: 4px 6px; font-size: 14px; }
+        .auth-submit { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--accent-gold); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .auth-submit:hover { background: var(--accent-gold-hover); }
+        .auth-submit:disabled { opacity: 0.6; cursor: wait; }
+        .auth-msg { display: none; font-size: 13px; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; }
+        .auth-msg.error { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .auth-msg.ok { display: block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .auth-link { background: none; border: none; color: var(--accent-gold); font-weight: 600; font-size: 13px; cursor: pointer; padding: 0; }
+        .auth-foot { text-align: center; font-size: 13px; color: var(--dashboard-text-muted); margin-top: 14px; }
+        .auth-done { text-align: center; padding: 10px 0 4px; }
+        .auth-done > i { font-size: 44px; color: var(--accent-gold); margin-bottom: 10px; }
+
+        /* ---- Account approvals (admin) ---- */
+        .acct-group-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--dashboard-text-muted); margin: 6px 0 10px; }
+        .acct-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--dashboard-card-border); border-radius: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+        .acct-item .who b { display: block; font-size: 15px; }
+        .acct-item .who span { font-size: 13px; color: var(--dashboard-text-muted); word-break: break-all; }
+        .acct-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .acct-btn { border: 1px solid var(--dashboard-card-border); background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .acct-btn.approve { background: #059669; border-color: #059669; color: #fff; }
+        .acct-btn.reject { color: #ef4444; border-color: #fecaca; }
+        .acct-empty { font-size: 13px; color: var(--dashboard-text-muted); padding: 6px 0 14px; }
+
         /* Light Mode SweetAlert Tweaks */
         .swal2-popup { background: #ffffff !important; color: var(--dashboard-text-main) !important; border: 1px solid var(--dashboard-card-border) !important; }
         .swal2-title, .swal2-content { color: var(--dashboard-text-main) !important; }
@@ -203,13 +251,16 @@
                 </div>
             </div>
             <div class="header-actions">
-                <button class="icon-btn" title="Encode New Sale" onclick="renderSlotPickers(); openModal('encodeModal')"><i class="fas fa-plus"></i></button>
-                <button class="icon-btn" title="Reports" onclick="openModal('reportsModal'); renderTable();"><i class="fas fa-file-invoice"></i></button>
+                <button class="icon-btn member-only" title="Encode New Sale" onclick="renderSlotPickers(); openModal('encodeModal')"><i class="fas fa-plus"></i></button>
+                <button class="icon-btn member-only" title="Reports" onclick="openModal('reportsModal'); renderTable();"><i class="fas fa-file-invoice"></i></button>
+                <button class="icon-btn admin-only login-btn outline" title="Account approvals" onclick="openAccounts()"><i class="fas fa-user-check"></i><span class="badge-count" id="pendingBadge" style="display:none;"></span></button>
+                <button class="icon-btn login-btn" id="loginBtn" title="Login" onclick="openAuth('login')"><i class="fas fa-right-to-bracket"></i><span>Login</span></button>
             </div>
         </div>
     </header>
 
     <main class="container">
+        <div class="notice-bar" id="pendingNotice"><i class="fas fa-hourglass-half"></i><span id="pendingText">Your account is waiting for admin approval. You will see all sections once it is approved.</span></div>
         <div class="period-selector">
             <div class="period-tabs">
                 <button class="period-tab active" data-period="monthly">Monthly</button>
@@ -232,7 +283,7 @@
         </div>
 
         <div class="dashboard">
-            <div class="card">
+            <div class="card member-only">
                 <div class="card-header"><span>Net-Too Sales</span><i class="fas fa-peso-sign"></i></div>
                 <div class="card-value" id="statSales">₱0.00</div>
             </div>
@@ -262,24 +313,24 @@
                     <thead>
                         <tr>
                             <th class="um-col-header col-divider" rowspan="2">UNIT MANAGER</th>
-                            <th colspan="3" class="um-group-header col-divider">DAY</th>
-                            <th colspan="3" class="um-group-header group-alt col-divider">WTD</th>
-                            <th colspan="3" class="um-group-header col-divider">MTD</th>
-                            <th colspan="3" class="um-group-header group-alt">YTD</th>
+                            <th colspan="3" class="um-group-header col-divider um-span">DAY</th>
+                            <th colspan="3" class="um-group-header group-alt col-divider um-span">WTD</th>
+                            <th colspan="3" class="um-group-header col-divider um-span">MTD</th>
+                            <th colspan="3" class="um-group-header group-alt um-span">YTD</th>
                         </tr>
                         <tr>
                             <th>UNIT</th>
-                            <th>PARKING</th>
-                            <th class="col-divider">Net TOO</th>
+                            <th class="park-col">PARKING</th>
+                            <th class="col-divider amt-col">Net TOO</th>
                             <th class="group-alt">UNIT</th>
-                            <th class="group-alt">PARKING</th>
-                            <th class="group-alt col-divider">Net TOO</th>
+                            <th class="group-alt park-col">PARKING</th>
+                            <th class="group-alt col-divider amt-col">Net TOO</th>
                             <th>UNIT</th>
-                            <th>PARKING</th>
-                            <th class="col-divider">Net TOO</th>
+                            <th class="park-col">PARKING</th>
+                            <th class="col-divider amt-col">Net TOO</th>
                             <th class="group-alt">UNIT</th>
                             <th class="group-alt">PARKING</th>
-                            <th class="group-alt">Net TOO</th>
+                            <th class="group-alt amt-col">Net TOO</th>
                         </tr>
                     </thead>
                     <tbody id="umProductionTbody">
@@ -312,7 +363,7 @@
             <div class="scroll-list" id="inactivityList"></div>
         </div>
 
-        <div class="inventory-section">
+        <div class="inventory-section member-only">
             <h3 class="leaderboard-title" style="justify-content: space-between;">
                 <span><i class="fas fa-warehouse"></i> Inventory Status Report</span>
                 <button class="view-btn" onclick="openModal('inventoryModal'); renderInvGrid();" title="View Inventory"><i class="fas fa-eye"></i></button>
@@ -343,7 +394,7 @@
                     </h2>
                 </div>
                 <div style="display:flex; align-items:center; gap:10px;">
-                    <button id="masterEditBtn" class="edit-toggle-btn" onclick="toggleMasterEdit()">
+                    <button id="masterEditBtn" class="edit-toggle-btn admin-only" onclick="toggleMasterEdit()">
                         <i class="fas fa-pen"></i> <span>Edit Mode: OFF</span>
                     </button>
                     <button onclick="closeModal('inventoryModal')" style="background:none; border:none; font-size:28px; cursor:pointer; color:var(--dashboard-text-muted);">&times;</button>
@@ -433,6 +484,66 @@
         </div>
     </div>
 
+    <div class="modal" id="authModal">
+        <div class="modal-content auth-card">
+            <div class="auth-hero">
+                <button class="auth-close" onclick="closeModal('authModal')" title="Close">&times;</button>
+                <div class="auth-logo"><i class="fas fa-chart-line"></i></div>
+                <h2 id="authTitle">Welcome back</h2>
+                <p id="authSub">Sign in to see the full sales report</p>
+            </div>
+            <div class="modal-body">
+                <div class="auth-tabs" id="authTabs">
+                    <button class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Login</button>
+                    <button class="auth-tab" data-tab="signup" onclick="switchAuthTab('signup')">Create Account</button>
+                </div>
+                <div class="auth-msg" id="authMsg"></div>
+
+                <form id="loginForm" onsubmit="event.preventDefault(); doLogin();">
+                    <div class="auth-field"><label for="liEmail">Email</label><i class="fas fa-envelope fa-fw"></i>
+                        <input id="liEmail" type="email" placeholder="you@email.com" autocomplete="username" required></div>
+                    <div class="auth-field"><label for="liPass">Password</label><i class="fas fa-lock fa-fw"></i>
+                        <input id="liPass" type="password" placeholder="Your password" autocomplete="current-password" required>
+                        <button type="button" class="auth-eye" onclick="togglePw('liPass', this)" title="Show password"><i class="fas fa-eye"></i></button></div>
+                    <div style="text-align:right; margin:-4px 0 14px;"><button type="button" class="auth-link" onclick="doReset()">Forgot password?</button></div>
+                    <button type="submit" class="auth-submit" id="liBtn"><i class="fas fa-right-to-bracket"></i> Login</button>
+                    <div class="auth-foot">No account yet? <button type="button" class="auth-link" onclick="switchAuthTab('signup')">Create one</button></div>
+                </form>
+
+                <form id="signupForm" style="display:none;" onsubmit="event.preventDefault(); doSignup();">
+                    <div class="auth-field"><label for="suName">Full name</label><i class="fas fa-user fa-fw"></i>
+                        <input id="suName" type="text" placeholder="Juan Dela Cruz" autocomplete="name" required maxlength="80"></div>
+                    <div class="auth-field"><label for="suEmail">Email</label><i class="fas fa-envelope fa-fw"></i>
+                        <input id="suEmail" type="email" placeholder="you@email.com" autocomplete="email" required></div>
+                    <div class="auth-field"><label for="suPass">Password</label><i class="fas fa-lock fa-fw"></i>
+                        <input id="suPass" type="password" placeholder="At least 6 characters" autocomplete="new-password" required minlength="6">
+                        <button type="button" class="auth-eye" onclick="togglePw('suPass', this)" title="Show password"><i class="fas fa-eye"></i></button></div>
+                    <div class="auth-field"><label for="suPass2">Confirm password</label><i class="fas fa-lock fa-fw"></i>
+                        <input id="suPass2" type="password" placeholder="Type it again" autocomplete="new-password" required minlength="6"></div>
+                    <button type="submit" class="auth-submit" id="suBtn"><i class="fas fa-user-plus"></i> Create Account</button>
+                    <div class="auth-foot">New accounts need admin approval before they can see all sections.</div>
+                </form>
+
+                <div id="authDone" class="auth-done" style="display:none;">
+                    <i class="fas fa-hourglass-half"></i>
+                    <h3 style="font-size:18px; margin-bottom:6px;">Request sent</h3>
+                    <p style="font-size:14px; color:var(--dashboard-text-muted);">Your account is waiting for admin approval. You can keep browsing. All sections will appear once you are approved.</p>
+                    <button class="auth-submit" style="margin-top:16px;" onclick="closeModal('authModal')">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="accountsModal">
+        <div class="modal-content" style="max-width: 620px;">
+            <div class="modal-header">
+                <h2 style="color:var(--accent-gold); font-size: 18px; display:flex; align-items:center; gap:10px;"><i class="fas fa-user-check"></i> Account Approvals</h2>
+                <button onclick="closeModal('accountsModal')" style="background:none; border:none; font-size:28px; cursor:pointer; color:var(--dashboard-text-muted);">&times;</button>
+            </div>
+            <div class="modal-body" id="accountsBody"></div>
+        </div>
+    </div>
+
     <div class="modal" id="reportsModal">
         <div class="modal-content" style="max-width:1200px;">
             <div class="modal-header">
@@ -452,7 +563,7 @@
                                 <th>Units</th>
                                 <th>Parking</th>
                                 <th>Amount</th>
-                                <th style="width:80px;"></th>
+                                <th style="width:80px;" class="admin-only"></th>
                             </tr>
                         </thead>
                         <tbody id="reportsTbody"></tbody>
@@ -464,7 +575,8 @@
 
     <script>
         // Public web config (not a secret). Access is enforced by Firebase Security Rules:
-        // anyone can read; only signed-in accounts listed under /admins can write.
+        // visitors read only publicSales; approved members read everything and can add sales;
+        // only accounts listed under /admins can edit, delete, change inventory and approve accounts.
         const firebaseConfig = {
             apiKey: "AIzaSyDN3t_JSJPH2BG_FWHizU2_LddFbUA8LvY",
             authDomain: "udhb-core.firebaseapp.com",
@@ -478,37 +590,258 @@
         const db = firebase.database();
         const auth = firebase.auth();
 
-        auth.onAuthStateChanged(user => {
-            const chip = document.getElementById('authChip');
-            if (!chip) return;
-            chip.style.display = user ? 'flex' : 'none';
-            document.getElementById('authEmail').textContent = user ? user.email : '';
+        // ---------- Access levels ----------
+        // visitor: not logged in | pending: registered, not approved yet | member: approved | admin
+        let role = 'visitor';
+        let myMember = null;
+        let membersData = {};
+        const isMember = () => role === 'member' || role === 'admin';
+        const isAdmin = () => role === 'admin';
+        let pageReady; const domReady = new Promise(r => pageReady = r);  // resolved after initDates() runs
+
+        auth.onAuthStateChanged(async user => {
+            let r = 'visitor', m = null;
+            if (user) {
+                try {
+                    const adm = (await db.ref('admins/' + user.uid).once('value')).val() === true;
+                    m = (await db.ref('members/' + user.uid).once('value')).val();
+                    r = adm ? 'admin' : (m && m.status === 'approved') ? 'member' : 'pending';
+                } catch (e) { r = 'pending'; }
+            }
+            await domReady;
+            myMember = m;
+            setRole(r, user);
         });
 
-        // Ask for admin login once; the session is remembered on this browser until Sign out.
-        async function requireAdmin() {
-            if (auth.currentUser) return true;
-            const { value } = await Swal.fire({
-                title: 'Admin Login',
-                html: '<input id="loginEmail" class="swal2-input" type="email" placeholder="Email" autocomplete="username">' +
-                      '<input id="loginPass" class="swal2-input" type="password" placeholder="Password" autocomplete="current-password">',
-                showCancelButton: true,
-                confirmButtonText: 'Login',
-                focusConfirm: false,
-                preConfirm: async () => {
-                    const email = document.getElementById('loginEmail').value.trim();
-                    const pass = document.getElementById('loginPass').value;
-                    if (!email || !pass) { Swal.showValidationMessage('Enter email and password'); return false; }
-                    try { await auth.signInWithEmailAndPassword(email, pass); return true; }
-                    catch (e) { Swal.showValidationMessage('Login failed: wrong email or password'); return false; }
-                }
+        function setRole(r, user) {
+            role = r;
+            document.body.classList.toggle('is-member', isMember());
+            document.body.classList.toggle('is-admin', isAdmin());
+            document.getElementById('authChip').style.display = user ? 'flex' : 'none';
+            document.getElementById('authEmail').textContent = user ? ((myMember && myMember.name) || user.email) : '';
+            document.getElementById('authRole').textContent = { admin: '· Admin', member: '· Member', pending: '· Pending', visitor: '' }[r];
+            document.getElementById('loginBtn').style.display = user ? 'none' : 'flex';
+            document.getElementById('pendingNotice').style.display = r === 'pending' ? 'flex' : 'none';
+            document.getElementById('pendingText').textContent = (myMember && myMember.status === 'rejected')
+                ? 'Your account request was not approved. Please contact the admin.'
+                : 'Your account is waiting for admin approval. You will see all sections once it is approved.';
+            if (!isMember()) ['encodeModal', 'reportsModal', 'inventoryModal'].forEach(id => { if (document.getElementById(id).style.display === 'flex') closeModal(id); });
+            if (!isAdmin() && document.getElementById('accountsModal').style.display === 'flex') closeModal('accountsModal');
+            subscribeData();
+            watchMembers();
+        }
+
+        // Members and the admin read the full data. Visitors read only the public copy
+        // (names, dates, unit and parking counts; no amounts, buyers or unit codes).
+        let dataRefs = [];
+        let subscribedAs = null;
+        function subscribeData() {
+            const want = isMember() ? 'full' : 'public';
+            if (subscribedAs === want) return;
+            subscribedAs = want;
+            dataRefs.forEach(r => r.off());
+            dataRefs = [];
+            allSales = []; inventoryData = {};
+            refreshUI();  // clear what the previous view showed until the new data arrives
+            const salesRef = db.ref(want === 'full' ? 'sales' : 'publicSales');
+            salesRef.on('value', snap => {
+                const data = snap.val() || {};
+                allSales = Object.keys(data).map(k => ({ id: k, ...data[k] }));
+                updateDatalists();
+                refreshUI();
+                if (document.getElementById('reportsModal').style.display === 'flex') renderTable();
+                syncPublicSales();
+            }, e => console.warn('sales read failed', e));
+            dataRefs.push(salesRef);
+            if (want === 'full') {
+                const invRef = db.ref('inventory');
+                invRef.on('value', snap => {
+                    inventoryData = snap.val() || {};
+                    updateInventoryDisplay();
+                    renderSlotPickers();
+                    if (document.getElementById('inventoryModal').style.display === 'flex') renderInvGrid();
+                }, e => console.warn('inventory read failed', e));
+                dataRefs.push(invRef);
+            }
+        }
+
+        // The public copy keeps only these fields.
+        const PUBLIC_FIELDS = ['dateEntry', 'realtyName', 'unitManagerName', 'sellerName', 'coordinatorName', 'totalUnits', 'totalParking'];
+        function publicCopy(sale) {
+            const o = {};
+            PUBLIC_FIELDS.forEach(f => {
+                const v = sale[f];
+                if (f === 'totalUnits' || f === 'totalParking') o[f] = parseInt(v) || 0;
+                else if (v !== undefined && v !== null && String(v).trim() !== '') o[f] = String(v).slice(0, 120);
             });
-            return !!value;
+            return o;
+        }
+
+        // Admin only: keep publicSales the same as sales (adds, fixes and removes as needed).
+        let syncing = false;
+        async function syncPublicSales() {
+            if (!isAdmin() || syncing) return;
+            syncing = true;
+            try {
+                const pub = (await db.ref('publicSales').once('value')).val() || {};
+                const updates = {};
+                allSales.forEach(s => {
+                    const want = publicCopy(s);
+                    if (JSON.stringify(want) !== JSON.stringify(pub[s.id] || null)) updates['publicSales/' + s.id] = want;
+                });
+                const ids = new Set(allSales.map(s => s.id));
+                Object.keys(pub).forEach(k => { if (!ids.has(k)) updates['publicSales/' + k] = null; });
+                if (Object.keys(updates).length) await db.ref().update(updates);
+            } catch (e) { console.warn('publicSales sync failed', e); }
+            syncing = false;
+        }
+
+        // ---------- Login portal ----------
+        function openAuth(tab) {
+            document.getElementById('authDone').style.display = 'none';
+            document.getElementById('authTabs').style.display = 'flex';
+            switchAuthTab(tab || 'login');
+            openModal('authModal');
+            setTimeout(() => document.getElementById(tab === 'signup' ? 'suName' : 'liEmail').focus(), 50);
+        }
+
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+            document.getElementById('authTitle').textContent = tab === 'login' ? 'Welcome back' : 'Create an account';
+            document.getElementById('authSub').textContent = tab === 'login' ? 'Sign in to see the full sales report' : 'The admin will approve your access';
+            authMsg('');
+        }
+
+        function authMsg(text, kind) {
+            const el = document.getElementById('authMsg');
+            el.textContent = text;
+            el.className = 'auth-msg' + (text ? ' ' + (kind || 'error') : '');
+        }
+
+        function togglePw(id, btn) {
+            const inp = document.getElementById(id);
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            btn.innerHTML = inp.type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+        }
+
+        function friendlyAuthError(e) {
+            const c = (e && e.code) || '', msg = (e && e.message) || '';
+            if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c) || /INVALID_LOGIN_CREDENTIALS/.test(msg)) return 'Wrong email or password.';
+            if (c.includes('email-already-in-use')) return 'This email already has an account. Try logging in.';
+            if (c.includes('invalid-email')) return 'Please enter a valid email address.';
+            if (c.includes('weak-password')) return 'Password must be at least 6 characters.';
+            if (c.includes('too-many-requests')) return 'Too many attempts. Please wait a few minutes and try again.';
+            if (c.includes('operation-not-allowed') || c.includes('admin-restricted')) return 'Creating accounts is turned off right now. Please contact the admin.';
+            if (c.includes('network')) return 'No internet connection. Please try again.';
+            return 'Something went wrong. Please try again.';
+        }
+
+        async function doLogin() {
+            const email = document.getElementById('liEmail').value.trim();
+            const pass = document.getElementById('liPass').value;
+            const btn = document.getElementById('liBtn');
+            btn.disabled = true; authMsg('');
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+                document.getElementById('liPass').value = '';
+                closeModal('authModal');
+            } catch (e) { authMsg(friendlyAuthError(e)); }
+            btn.disabled = false;
+        }
+
+        async function doSignup() {
+            const name = document.getElementById('suName').value.trim();
+            const email = document.getElementById('suEmail').value.trim();
+            const p1 = document.getElementById('suPass').value, p2 = document.getElementById('suPass2').value;
+            if (!name) return authMsg('Please enter your full name.');
+            if (p1 !== p2) return authMsg('The passwords do not match.');
+            const btn = document.getElementById('suBtn');
+            btn.disabled = true; authMsg('');
+            try {
+                const cred = await auth.createUserWithEmailAndPassword(email, p1);
+                await db.ref('members/' + cred.user.uid).set({ name, email, status: 'pending', requestedAt: Date.now() });
+                myMember = { name, email, status: 'pending' };
+                setRole('pending', cred.user);
+                ['suName', 'suEmail', 'suPass', 'suPass2'].forEach(i => document.getElementById(i).value = '');
+                document.getElementById('signupForm').style.display = 'none';
+                document.getElementById('authTabs').style.display = 'none';
+                document.getElementById('authTitle').textContent = 'Almost there';
+                document.getElementById('authSub').textContent = 'Waiting for admin approval';
+                document.getElementById('authDone').style.display = 'block';
+            } catch (e) { authMsg(friendlyAuthError(e)); }
+            btn.disabled = false;
+        }
+
+        async function doReset() {
+            const email = document.getElementById('liEmail').value.trim();
+            if (!email) return authMsg('Type your email above first, then click "Forgot password?" again.');
+            try { await auth.sendPasswordResetEmail(email); authMsg('If this email has an account, a reset link was sent. Please check your inbox.', 'ok'); }
+            catch (e) { authMsg(friendlyAuthError(e)); }
+        }
+
+        // Encode needs an approved account; edit, delete and inventory edit need the admin.
+        async function requireMember() {
+            if (isMember()) return true;
+            if (!auth.currentUser) openAuth('login');
+            else Swal.fire('Waiting for approval', 'Your account is not approved yet.', 'info');
+            return false;
+        }
+
+        async function requireAdmin() {
+            if (isAdmin()) return true;
+            if (!auth.currentUser) openAuth('login');
+            else Swal.fire('Admin only', 'Only the admin can do this.', 'info');
+            return false;
         }
 
         async function adminSignOut() {
             await auth.signOut();
-            if (isEditMode) closeModal('inventoryModal');
+        }
+
+        // ---------- Account approvals (admin) ----------
+        let membersRef = null;
+        function watchMembers() {
+            if (membersRef) { membersRef.off(); membersRef = null; }
+            membersData = {};
+            if (!isAdmin()) return;
+            membersRef = db.ref('members');
+            membersRef.on('value', snap => {
+                membersData = snap.val() || {};
+                const pending = Object.values(membersData).filter(m => m.status === 'pending').length;
+                const badge = document.getElementById('pendingBadge');
+                badge.textContent = pending;
+                badge.style.display = pending ? 'inline-block' : 'none';
+                if (document.getElementById('accountsModal').style.display === 'flex') renderAccounts();
+            }, e => console.warn('members read failed', e));
+        }
+
+        function openAccounts() { renderAccounts(); openModal('accountsModal'); }
+
+        function renderAccounts() {
+            const list = Object.entries(membersData).map(([uid, m]) => ({ uid, ...m }))
+                .sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0));
+            const when = t => t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+            const btn = (cls, label, uid, status) => `<button class="acct-btn ${cls}" onclick="setMemberStatus('${esc(uid)}', '${status}')">${label}</button>`;
+            const item = (m, actions) => `<div class="acct-item"><div class="who"><b>${esc(m.name)}</b><span>${esc(m.email)}${m.requestedAt ? ' · requested ' + when(m.requestedAt) : ''}</span></div><div class="acct-actions">${actions}</div></div>`;
+            const group = (title, items, actions, empty) => `<div class="acct-group-title">${title} (${items.length})</div>` +
+                (items.length ? items.map(m => item(m, actions(m))).join('') : `<div class="acct-empty">${empty}</div>`);
+            document.getElementById('accountsBody').innerHTML =
+                group('Waiting for approval', list.filter(m => m.status === 'pending'),
+                      m => btn('approve', '<i class="fas fa-check"></i> Approve', m.uid, 'approved') + btn('reject', 'Reject', m.uid, 'rejected'), 'No requests right now.') +
+                group('Approved', list.filter(m => m.status === 'approved'), m => btn('reject', 'Remove access', m.uid, 'rejected'), 'No approved accounts yet.') +
+                group('Rejected / removed', list.filter(m => m.status === 'rejected'), m => btn('', 'Approve', m.uid, 'approved'), 'None.');
+        }
+
+        async function setMemberStatus(uid, status) {
+            const m = membersData[uid];
+            if (!m) return;
+            if (status === 'rejected') {
+                const ok = await Swal.fire({ title: m.status === 'approved' ? 'Remove access?' : 'Reject this request?', text: `${m.name} (${m.email})`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'Yes' });
+                if (!ok.isConfirmed) return;
+            }
+            await dbWrite(() => db.ref('members/' + uid).update({ status, decidedAt: Date.now(), decidedBy: auth.currentUser.email }));
         }
 
         // Run a database write; show a clear message if the rules reject it.
@@ -535,8 +868,9 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             initDates();
-            fetchData();
             setupEvents();
+            pageReady();
+            if (!auth.currentUser) subscribeData();  // show the visitor view right away; logging in switches to the full data
         });
 
         function initDates() {
@@ -563,24 +897,6 @@
                 };
             });
             document.querySelectorAll('.filter-select').forEach(s => s.onchange = refreshUI);
-        }
-
-        function fetchData() {
-            db.ref('sales').on('value', snap => {
-                const data = snap.val() || {};
-                allSales = Object.keys(data).map(k => ({ id: k, ...data[k] }));
-                updateDatalists();
-                refreshUI();
-            });
-
-            db.ref('inventory').on('value', snap => {
-                inventoryData = snap.val() || {};
-                updateInventoryDisplay();
-                renderSlotPickers();
-                if(document.getElementById('inventoryModal').style.display === 'flex') {
-                    renderInvGrid();
-                }
-            });
         }
 
         function updateDatalists() {
@@ -637,7 +953,13 @@
                 return acc;
             }, {});
             const labels = Object.keys(grouped).sort();
-            const values = labels.map(l => grouped[l]);
+            let values = labels.map(l => grouped[l]);
+            let label = 'Sales Revenue';
+            if (!isMember()) {  // visitors: units sold per day instead of amounts
+                const units = data.reduce((acc, c) => { acc[c.dateEntry] = (acc[c.dateEntry] || 0) + (parseInt(c.totalUnits) || 0); return acc; }, {});
+                values = labels.map(l => units[l] || 0);
+                label = 'Units Sold';
+            }
 
             if(chartObj) chartObj.destroy();
             chartObj = new Chart(ctx, {
@@ -645,7 +967,7 @@
                 data: {
                     labels,
                     datasets: [{
-                        label: 'Sales Revenue',
+                        label,
                         data: values,
                         borderColor: '#d97706',
                         backgroundColor: 'rgba(217, 119, 6, 0.1)',
@@ -748,7 +1070,12 @@
             const sortedUMs = Object.keys(umMap).map(name => ({
                 name,
                 ...umMap[name]
-            })).sort((a, b) => b.ytdSales - a.ytdSales);
+            })).sort((a, b) => isMember() ? b.ytdSales - a.ytdSales : (b.ytdUnits - a.ytdUnits || b.ytdParking - a.ytdParking));
+
+            // Visitors: no Net TOO columns, so each group is 2 columns wide and PARKING closes the group.
+            document.querySelectorAll('.um-span').forEach(th => th.colSpan = isMember() ? 3 : 2);
+            const fixDividers = () => document.querySelectorAll('.um-table .park-col').forEach(el => el.classList.toggle('col-divider', !isMember()));
+            fixDividers();
 
             const tbody = document.getElementById('umProductionTbody');
             tbody.innerHTML = '';
@@ -770,17 +1097,17 @@
                 tr.innerHTML = `
                     <td class="um-name col-divider">${esc(um.name)}</td>
                     <td>${um.dtdUnits}</td>
-                    <td>${um.dtdParking}</td>
-                    <td class="col-divider">${um.dtdSales.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="park-col">${um.dtdParking}</td>
+                    <td class="col-divider amt-col">${um.dtdSales.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                     <td class="group-alt">${um.wtdUnits}</td>
-                    <td class="group-alt">${um.wtdParking}</td>
-                    <td class="group-alt col-divider">${um.wtdSales.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="group-alt park-col">${um.wtdParking}</td>
+                    <td class="group-alt col-divider amt-col">${um.wtdSales.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                     <td>${um.mtdUnits}</td>
-                    <td>${um.mtdParking}</td>
-                    <td class="col-divider">${um.mtdSales.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="park-col">${um.mtdParking}</td>
+                    <td class="col-divider amt-col">${um.mtdSales.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                     <td class="group-alt">${um.ytdUnits}</td>
                     <td class="group-alt">${um.ytdParking}</td>
-                    <td class="group-alt">${um.ytdSales.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="group-alt amt-col">${um.ytdSales.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -791,19 +1118,20 @@
             totalTr.innerHTML = `
                 <td class="um-name col-divider">TOTAL</td>
                 <td>${totDtdU}</td>
-                <td>${totDtdP}</td>
-                <td class="col-divider">${totDtdS.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td class="park-col">${totDtdP}</td>
+                <td class="col-divider amt-col">${totDtdS.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                 <td class="group-alt">${totWtdU}</td>
-                <td class="group-alt">${totWtdP}</td>
-                <td class="group-alt col-divider">${totWtdS.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td class="group-alt park-col">${totWtdP}</td>
+                <td class="group-alt col-divider amt-col">${totWtdS.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                 <td>${totMtdU}</td>
-                <td>${totMtdP}</td>
-                <td class="col-divider">${totMtdS.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td class="park-col">${totMtdP}</td>
+                <td class="col-divider amt-col">${totMtdS.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                 <td class="group-alt">${totYtdU}</td>
                 <td class="group-alt">${totYtdP}</td>
-                <td class="group-alt">${totYtdS.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td class="group-alt amt-col">${totYtdS.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
             `;
             tbody.appendChild(totalTr);
+            fixDividers();
         }
 
         /* Download Section as JPEG Function */
@@ -829,7 +1157,7 @@
             const mapper = (key) => {
                 const map = data.reduce((acc, c) => { 
                     if (c[key]) {
-                        acc[c[key]] = (acc[c[key]] || 0) + (parseFloat(c.totalAmount) || 0); 
+                        acc[c[key]] = (acc[c[key]] || 0) + (isMember() ? (parseFloat(c.totalAmount) || 0) : (parseInt(c.totalUnits) || 0));
                     }
                     return acc; 
                 }, {});
@@ -837,7 +1165,7 @@
             };
             const render = (id, items) => {
                 const el = document.getElementById(id);
-                el.innerHTML = items.length ? items.map(([n, v]) => `<div class="leader-item"><span>${esc(n)}</span><b>₱${v.toLocaleString()}</b></div>`).join('') : '<p style="font-size:13px;color:var(--dashboard-text-muted)">No data available for this period</p>';
+                el.innerHTML = items.length ? items.map(([n, v]) => `<div class="leader-item"><span>${esc(n)}</span><b>${isMember() ? '₱' + v.toLocaleString() : v + (v === 1 ? ' unit' : ' units')}</b></div>`).join('') : '<p style="font-size:13px;color:var(--dashboard-text-muted)">No data available for this period</p>';
             };
             render('listRealty', mapper('realtyName'));
             render('listUnitManagers', mapper('unitManagerName'));
@@ -1018,7 +1346,7 @@
             if(sale.unitCodes.length && !unitAmount) return Swal.fire('Error', 'Enter the Unit Amount', 'error');
             if(sale.parkingCodes.length && !parkingAmount) return Swal.fire('Error', 'Enter the Parking Amount', 'error');
 
-            if(!(await requireAdmin())) return;
+            if(!(await requireMember())) return;
 
             // Check again that every picked slot is still Available, so nothing is sold twice.
             const codes = [...sale.unitCodes, ...sale.parkingCodes];
@@ -1036,7 +1364,7 @@
 
             // Save the sale and mark its slots Taken in one step.
             const key = db.ref('sales').push().key;
-            const updates = { [`sales/${key}`]: sale };
+            const updates = { [`sales/${key}`]: sale, [`publicSales/${key}`]: publicCopy(sale) };
             codes.forEach(c => updates[`inventory/${c}`] = 'Taken');
             if(await dbWrite(() => db.ref().update(updates))) {
                 Swal.fire('Saved!', '', 'success');
@@ -1060,7 +1388,7 @@
                     <td><div class="editable-cell" data-f="totalUnits">${esc(s.totalUnits || 0)}</div></td>
                     <td><div class="editable-cell" data-f="totalParking">${esc(s.totalParking || 0)}</div></td>
                     <td>₱<span class="editable-cell" data-f="totalAmount">${(parseFloat(s.totalAmount) || 0).toLocaleString()}</span></td>
-                    <td class="action-cell">
+                    <td class="action-cell admin-only">
                         <button class="dots-btn" onclick="toggleActionMenu(event, '${s.id}')"><i class="fas fa-ellipsis-v"></i></button>
                         <div class="action-menu" id="menu-${s.id}">
                             <button onclick="enableEditing('${s.id}')">Edit</button>
@@ -1094,7 +1422,10 @@
                 let v = c.innerText.replace(/,/g, '').replace('₱', '').trim();
                 updates[c.dataset.f] = (c.dataset.f.includes('total') || c.dataset.f === 'totalUnits' || c.dataset.f === 'totalParking') ? parseFloat(v) || 0 : v;
             });
-            if(!(await dbWrite(() => db.ref(`sales/${id}`).update(updates)))) return;
+            const merged = { ...(allSales.find(x => x.id === id) || {}), ...updates };
+            const multi = { [`publicSales/${id}`]: publicCopy(merged) };
+            Object.keys(updates).forEach(f => multi[`sales/${id}/${f}`] = updates[f]);
+            if(!(await dbWrite(() => db.ref().update(multi)))) return;
             row.classList.remove('editing');
             row.querySelectorAll('.editable-cell').forEach(c => c.contentEditable = "false");
             document.getElementById(`saveIcon-${id}`).style.display = 'none';
@@ -1103,7 +1434,7 @@
         async function deleteRecord(id) {
             if(!(await requireAdmin())) return;
             const result = await Swal.fire({ title: 'Are you sure?', text: "You won't be able to revert this!", icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#64748b', confirmButtonText: 'Yes, delete it!' });
-            if(result.isConfirmed && await dbWrite(() => db.ref(`sales/${id}`).remove())) {
+            if(result.isConfirmed && await dbWrite(() => db.ref().update({ [`sales/${id}`]: null, [`publicSales/${id}`]: null }))) {
                 Swal.fire('Deleted!', 'Record has been removed.', 'success');
             }
         }
@@ -1128,7 +1459,8 @@
         window.onclick = function() { document.querySelectorAll('.action-menu').forEach(m => m.style.display = 'none'); };
     </script>
     <div id="authChip" style="display:none; position:fixed; bottom:12px; right:12px; z-index:2000; align-items:center; gap:10px; padding:8px 14px; border-radius:999px; font-size:13px; background:var(--dashboard-card-bg); color:var(--dashboard-text-main); border:1px solid var(--dashboard-card-border); box-shadow:var(--dashboard-shadow);">
-        <span>Admin: <b id="authEmail"></b></span>
+        <i class="fas fa-circle-user" style="font-size:18px; color:var(--accent-gold);"></i>
+        <span><b id="authEmail"></b> <small id="authRole" style="color:var(--dashboard-text-muted);"></small></span>
         <button onclick="adminSignOut()" style="border:none; background:none; color:#ef4444; cursor:pointer; font-weight:600;">Sign out</button>
     </div>
 </body>
