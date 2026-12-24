@@ -151,6 +151,14 @@
         .action-menu button:hover { background: #f8fafc; color: var(--accent-gold); }
 
         .form-group { margin-bottom: 15px; }
+        .slot-box { border: 1px solid var(--dashboard-card-border); border-radius: 8px; padding: 12px; margin-bottom: 15px; }
+        .slot-pick { display: flex; gap: 8px; }
+        .slot-pick select { flex: 1; }
+        .slot-add { padding: 0 16px; border: 1px solid var(--accent-gold); background: #ffffff; color: var(--accent-gold); border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .slot-add:hover { background: var(--accent-gold); color: #ffffff; }
+        .slot-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .slot-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(239, 68, 68, 0.1); color: var(--status-taken); font-size: 13px; font-weight: 700; }
+        .slot-chip button { border: none; background: none; color: inherit; cursor: pointer; font-size: 15px; line-height: 1; padding: 0; }
         .form-label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: var(--dashboard-text-main); }
         .form-input { width: 100%; padding: 10px 12px; border: 1px solid var(--dashboard-card-border); background: #ffffff; color: var(--dashboard-text-main); border-radius: 6px; font-size: 15px; outline-color: var(--accent-gold); }
 
@@ -195,7 +203,7 @@
                 </div>
             </div>
             <div class="header-actions">
-                <button class="icon-btn" title="Encode New Sale" onclick="openModal('encodeModal')"><i class="fas fa-plus"></i></button>
+                <button class="icon-btn" title="Encode New Sale" onclick="renderSlotPickers(); openModal('encodeModal')"><i class="fas fa-plus"></i></button>
                 <button class="icon-btn" title="Reports" onclick="openModal('reportsModal'); renderTable();"><i class="fas fa-file-invoice"></i></button>
             </div>
         </div>
@@ -390,13 +398,33 @@
                     <label class="form-label">Date of Sale</label>
                     <input type="date" id="inpDate" class="form-input">
                 </div>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
-                    <div class="form-group"><label class="form-label">Units</label><input type="number" id="inpUnits" class="form-input" value="0"></div>
-                    <div class="form-group"><label class="form-label">Parking</label><input type="number" id="inpParking" class="form-input" value="0"></div>
+                <div class="form-group">
+                    <label class="form-label">Buyer's Name</label>
+                    <input type="text" id="inpBuyer" class="form-input">
+                </div>
+                <div class="slot-box">
+                    <label class="form-label">Unit</label>
+                    <div class="slot-pick">
+                        <select id="selUnit" class="form-input"></select>
+                        <button type="button" class="slot-add" onclick="addSlot('unit')">Add</button>
+                    </div>
+                    <div id="chipsUnit" class="slot-chips"></div>
+                    <label class="form-label" style="margin-top:10px;">Unit Amount</label>
+                    <input type="number" id="inpUnitAmount" class="form-input" placeholder="₱" oninput="updateTotal()">
+                </div>
+                <div class="slot-box">
+                    <label class="form-label">Parking</label>
+                    <div class="slot-pick">
+                        <select id="selParking" class="form-input"></select>
+                        <button type="button" class="slot-add" onclick="addSlot('parking')">Add</button>
+                    </div>
+                    <div id="chipsParking" class="slot-chips"></div>
+                    <label class="form-label" style="margin-top:10px;">Parking Amount</label>
+                    <input type="number" id="inpParkingAmount" class="form-input" placeholder="₱" oninput="updateTotal()">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Total Amount</label>
-                    <input type="number" id="inpAmount" class="form-input" placeholder="₱">
+                    <input type="text" id="inpAmount" class="form-input" readonly value="₱0.00" style="background:#f8fafc; font-weight:700;">
                 </div>
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
                     <button class="icon-btn" style="width:auto; padding:0 25px; font-weight: 600;" onclick="saveNewSale()">Submit Entry</button>
@@ -548,6 +576,7 @@
             db.ref('inventory').on('value', snap => {
                 inventoryData = snap.val() || {};
                 updateInventoryDisplay();
+                renderSlotPickers();
                 if(document.getElementById('inventoryModal').style.display === 'flex') {
                     renderInvGrid();
                 }
@@ -908,21 +937,108 @@
             await dbWrite(() => db.ref(`inventory/${id}`).set(next));
         }
 
+        // ---- Encode New Sales: unit / parking selection ----
+        let pickedSlots = { unit: [], parking: [] };
+
+        function slotLabel(code) {
+            const b = code.charAt(code.startsWith('B0') ? 2 : 3);
+            if(code.startsWith('B0')) return `${code}  (${b}-${parseInt(code.charAt(4))}-${code.slice(5)})`;
+            return code;
+        }
+
+        function availableSlots(kind) {
+            const groups = [];
+            for(const b of ['U', 'T']) {
+                if(kind === 'unit') {
+                    const list = [];
+                    for(let fl=2; fl<=6; fl++) for(let u=1; u<=57; u++) list.push(`B0${b}0${fl}${String(u).padStart(3, '0')}`);
+                    groups.push({ label: `Building ${b} - Units`, list });
+                } else {
+                    const p1 = [], p2 = [];
+                    for(let i=1; i<=112; i++) p1.push(`PS0${b}${String(i).padStart(3, '0')}`);
+                    for(let i=1; i<=87; i++) p2.push(`MP0${b}${String(i).padStart(3, '0')}`);
+                    groups.push({ label: `Building ${b} - Parking 1`, list: p1 }, { label: `Building ${b} - Parking 2`, list: p2 });
+                }
+            }
+            return groups.map(g => ({ label: g.label, list: g.list.filter(c => (inventoryData[c] || 'Available') === 'Available' && !pickedSlots[kind].includes(c)) }));
+        }
+
+        function renderSlotPickers() {
+            for(const kind of ['unit', 'parking']) {
+                const sel = document.getElementById(kind === 'unit' ? 'selUnit' : 'selParking');
+                const keep = sel.value;
+                const groups = availableSlots(kind);
+                const count = groups.reduce((n, g) => n + g.list.length, 0);
+                sel.innerHTML = `<option value="">— Select available ${kind} (${count}) —</option>` + groups.filter(g => g.list.length).map(g =>
+                    `<optgroup label="${esc(g.label)}">${g.list.map(c => `<option value="${c}">${esc(slotLabel(c))}</option>`).join('')}</optgroup>`).join('');
+                if(keep && groups.some(g => g.list.includes(keep))) sel.value = keep;
+                document.getElementById(kind === 'unit' ? 'chipsUnit' : 'chipsParking').innerHTML = pickedSlots[kind].map(c =>
+                    `<span class="slot-chip">${esc(c)}<button type="button" title="Remove" onclick="removeSlot('${kind}','${c}')">&times;</button></span>`).join('');
+            }
+        }
+
+        function addSlot(kind) {
+            const sel = document.getElementById(kind === 'unit' ? 'selUnit' : 'selParking');
+            if(!sel.value) return;
+            pickedSlots[kind].push(sel.value);
+            sel.value = '';
+            renderSlotPickers();
+        }
+
+        function removeSlot(kind, code) {
+            pickedSlots[kind] = pickedSlots[kind].filter(c => c !== code);
+            renderSlotPickers();
+        }
+
+        function updateTotal() {
+            const total = (parseFloat(document.getElementById('inpUnitAmount').value) || 0) + (parseFloat(document.getElementById('inpParkingAmount').value) || 0);
+            document.getElementById('inpAmount').value = '₱' + total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return Math.round(total * 100) / 100;
+        }
+
         async function saveNewSale() {
+            const unitAmount = parseFloat(document.getElementById('inpUnitAmount').value) || 0;
+            const parkingAmount = parseFloat(document.getElementById('inpParkingAmount').value) || 0;
             const sale = {
-                realtyName: document.getElementById('inpRealty').value,
-                unitManagerName: document.getElementById('inpUnitManager').value,
-                sellerName: document.getElementById('inpSeller').value,
-                coordinatorName: document.getElementById('inpCoord').value,
+                realtyName: document.getElementById('inpRealty').value.trim(),
+                unitManagerName: document.getElementById('inpUnitManager').value.trim(),
+                sellerName: document.getElementById('inpSeller').value.trim(),
+                coordinatorName: document.getElementById('inpCoord').value.trim(),
                 dateEntry: document.getElementById('inpDate').value,
-                totalUnits: parseInt(document.getElementById('inpUnits').value || 0),
-                totalParking: parseInt(document.getElementById('inpParking').value || 0),
-                totalAmount: parseFloat(document.getElementById('inpAmount').value || 0)
+                buyerName: document.getElementById('inpBuyer').value.trim(),
+                unitCodes: [...pickedSlots.unit],
+                parkingCodes: [...pickedSlots.parking],
+                unitAmount,
+                parkingAmount,
+                totalUnits: pickedSlots.unit.length,
+                totalParking: pickedSlots.parking.length,
+                totalAmount: updateTotal()
             };
             if(!sale.realtyName || !sale.dateEntry) return Swal.fire('Error', 'Fill required fields', 'error');
+            if(sale.unitCodes.length && !unitAmount) return Swal.fire('Error', 'Enter the Unit Amount', 'error');
+            if(sale.parkingCodes.length && !parkingAmount) return Swal.fire('Error', 'Enter the Parking Amount', 'error');
 
             if(!(await requireAdmin())) return;
-            if(await dbWrite(() => db.ref('sales').push(sale))) {
+
+            // Check again that every picked slot is still Available, so nothing is sold twice.
+            const codes = [...sale.unitCodes, ...sale.parkingCodes];
+            const taken = [];
+            for(const c of codes) {
+                const v = (await db.ref('inventory/' + c).once('value')).val();
+                if(v === 'Taken') taken.push(c);
+            }
+            if(taken.length) {
+                pickedSlots.unit = pickedSlots.unit.filter(c => !taken.includes(c));
+                pickedSlots.parking = pickedSlots.parking.filter(c => !taken.includes(c));
+                renderSlotPickers();
+                return Swal.fire('Already taken', `${taken.join(', ')} is no longer available. It was removed from your selection.`, 'error');
+            }
+
+            // Save the sale and mark its slots Taken in one step.
+            const key = db.ref('sales').push().key;
+            const updates = { [`sales/${key}`]: sale };
+            codes.forEach(c => updates[`inventory/${c}`] = 'Taken');
+            if(await dbWrite(() => db.ref().update(updates))) {
                 Swal.fire('Saved!', '', 'success');
                 closeModal('encodeModal');
                 resetForm();
@@ -1002,7 +1118,12 @@
                 document.getElementById('inventoryGridContainer').classList.remove('edit-mode-active');
             }
         }
-        function resetForm() { ['inpRealty', 'inpUnitManager', 'inpSeller', 'inpCoord', 'inpDate', 'inpUnits', 'inpParking', 'inpAmount'].forEach(i => document.getElementById(i).value = (i.includes('Units') || i.includes('Parking')) ? 0 : ''); }
+        function resetForm() {
+            ['inpRealty', 'inpUnitManager', 'inpSeller', 'inpCoord', 'inpDate', 'inpBuyer', 'inpUnitAmount', 'inpParkingAmount'].forEach(i => document.getElementById(i).value = '');
+            pickedSlots = { unit: [], parking: [] };
+            updateTotal();
+            renderSlotPickers();
+        }
         
         window.onclick = function() { document.querySelectorAll('.action-menu').forEach(m => m.style.display = 'none'); };
     </script>
