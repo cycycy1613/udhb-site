@@ -13,59 +13,114 @@
   <meta property="og:description" content="Staycation, bed space and units for rent at Urban Deca Homes Batangas, listed by unit owners." />
   <meta property="og:image" content="https://proudtobeinc.wordpress.com/wp-content/uploads/2026/09/screenshot-2025-09-02-091838.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#003366" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-    .chip-on { background: #003366; color: #fff; border-color: #003366; }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* Brand gradients (same navy + gold as the main site) */
+    .hero-bg { background: linear-gradient(135deg, #001f3f 0%, #003366 55%, #004080 100%); }
+    .gold-text { background: linear-gradient(90deg, #f1c40f, #f39c12); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .gold-btn { background: linear-gradient(to bottom, #f1c40f, #d4ac0d); }
+    .gold-btn:hover { background: linear-gradient(to bottom, #f5d03a, #f1c40f); }
+    .blob { position: absolute; border-radius: 9999px; filter: blur(70px); pointer-events: none; }
+
+    /* Glass */
+    .glass-dark { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .glass-light { background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
+    .glass-chip { background: rgba(0,31,63,.45); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+    /* Category chips */
+    .chip { transition: all .2s; }
+    .chip-on { background: linear-gradient(135deg, #003366, #004080); color: #fff; border-color: transparent; box-shadow: 0 6px 16px -6px rgba(0,51,102,.6); }
+    .chip-on i { color: #f1c40f; }
+
+    /* Cards */
+    .card { transition: transform .3s ease, box-shadow .3s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -18px rgba(0,31,63,.45); }
+    .card .accent { transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+    .card:hover .accent { transform: scaleX(1); }
+    @media (prefers-reduced-motion: reduce) { .card, .card .accent, .card img { transition: none !important; } .card:hover { transform: none; } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-700 min-h-screen flex flex-col">
-  <header class="bg-[#003366] text-white">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-      <a href="/" class="font-bold text-sm sm:text-base tracking-tight">URBAN DECA HOMES <span class="text-[#f1c40f]">BATANGAS</span></a>
-      <a href="/owner/" class="bg-[#f1c40f] hover:bg-[#f39c12] text-[#003366] font-bold text-xs px-3 py-2 rounded-md whitespace-nowrap"><i class="fa-solid fa-key mr-1"></i> List your unit</a>
-    </div>
-  </header>
 
-  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
-    <div class="mb-5">
-      <h1 class="text-2xl sm:text-3xl font-bold text-[#003366] tracking-tight">Units for Rent</h1>
-      <p class="text-sm text-slate-500 mt-1">Staycation, bed space and units for rent at Urban Deca Homes Batangas, listed by the unit owners. Contact the owner directly.</p>
-    </div>
+  <!-- ========== HERO ========== -->
+  <section class="hero-bg relative overflow-hidden text-white">
+    <img src="https://proudtobeinc.wordpress.com/wp-content/uploads/2026/09/screenshot-2025-09-02-091838.png" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-luminosity" />
+    <div class="blob w-72 h-72 bg-[#f1c40f]/25 -top-20 -right-16"></div>
+    <div class="blob w-80 h-80 bg-[#3b82f6]/25 -bottom-32 -left-24"></div>
 
-    <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
-      <div id="cat-chips" class="flex flex-wrap gap-2">
-        <button data-cat="" class="chip chip-on border border-slate-300 bg-white text-xs font-semibold px-3 py-1.5 rounded-full">All</button>
-        <button data-cat="staycation" class="chip border border-slate-300 bg-white text-xs font-semibold px-3 py-1.5 rounded-full">Staycation</button>
-        <button data-cat="bed_space" class="chip border border-slate-300 bg-white text-xs font-semibold px-3 py-1.5 rounded-full">Bed Space</button>
-        <button data-cat="unit_for_rent" class="chip border border-slate-300 bg-white text-xs font-semibold px-3 py-1.5 rounded-full">Unit for Rent</button>
+    <header class="relative z-10 max-w-6xl mx-auto px-4 pt-4">
+      <div class="glass-dark rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <a href="/" class="font-bold text-sm sm:text-base tracking-tight">URBAN DECA HOMES <span class="text-[#f1c40f]">BATANGAS</span></a>
+        <a href="/owner/" class="gold-btn text-[#003366] font-bold text-xs px-3.5 py-2 rounded-lg whitespace-nowrap shadow-md shadow-black/20"><i class="fa-solid fa-key mr-1"></i> List your unit</a>
       </div>
-      <div class="flex gap-2 sm:ml-auto">
-        <label class="flex items-center gap-1.5 text-xs text-slate-600 bg-white border border-slate-300 rounded-md px-2.5 py-1.5"><input type="checkbox" id="only-available" class="accent-[#003366]" /> Available only</label>
-        <select id="sort" class="text-xs bg-white border border-slate-300 rounded-md px-2 py-1.5">
-          <option value="new">Newest</option>
-          <option value="low">Price: low to high</option>
-          <option value="high">Price: high to low</option>
-        </select>
+    </header>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-4 pt-10 pb-24 sm:pt-14 sm:pb-28">
+      <span class="glass-dark inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full">
+        <i class="fa-solid fa-location-dot text-[#f1c40f]"></i> Brgy. Balagtas, Batangas City
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mt-4 leading-tight">Units for <span class="gold-text">Rent</span></h1>
+      <p class="text-sm sm:text-base text-white/75 mt-3 max-w-xl">Staycation, bed space and units for rent at Urban Deca Homes Batangas, listed by the unit owners. Contact the owner directly.</p>
+      <div class="flex flex-wrap gap-2 mt-6 text-xs">
+        <span class="glass-dark rounded-full px-3 py-1.5"><b id="stat-available" class="text-[#f1c40f]">–</b> available now</span>
+        <span class="glass-dark rounded-full px-3 py-1.5"><i class="fa-solid fa-circle-check text-[#f1c40f] mr-1"></i>Reviewed before publishing</span>
+        <span class="glass-dark rounded-full px-3 py-1.5"><i class="fa-solid fa-phone text-[#f1c40f] mr-1"></i>Talk to the owner directly</span>
       </div>
     </div>
+  </section>
+
+  <main class="relative z-10 max-w-6xl mx-auto w-full px-4 -mt-14 flex-1">
+
+    <!-- ========== GLASS FILTER BAR ========== -->
+    <div class="glass-light rounded-2xl shadow-xl shadow-[#003366]/10 p-3 sm:p-4">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+        <div class="relative flex-1 min-w-0">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="q" type="search" placeholder="Search building, unit or inclusions" class="w-full bg-white/80 border border-slate-200 rounded-xl pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#003366]/30" />
+        </div>
+        <div id="cat-chips" class="flex gap-2 overflow-x-auto -mx-1 px-1 pb-0.5">
+          <button data-cat="" class="chip chip-on border border-slate-200 bg-white/80 text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap"><i class="fa-solid fa-border-all mr-1 text-slate-400"></i>All</button>
+          <button data-cat="staycation" class="chip border border-slate-200 bg-white/80 text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap"><i class="fa-solid fa-moon mr-1 text-slate-400"></i>Staycation</button>
+          <button data-cat="bed_space" class="chip border border-slate-200 bg-white/80 text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap"><i class="fa-solid fa-bed mr-1 text-slate-400"></i>Bed Space</button>
+          <button data-cat="unit_for_rent" class="chip border border-slate-200 bg-white/80 text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap"><i class="fa-solid fa-building mr-1 text-slate-400"></i>Unit for Rent</button>
+        </div>
+        <div class="flex gap-2">
+          <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-white/80 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer whitespace-nowrap"><input type="checkbox" id="only-available" class="accent-[#003366]" /> Available only</label>
+          <select id="sort" class="text-xs font-medium bg-white/80 border border-slate-200 rounded-xl px-2.5 py-2 flex-1">
+            <option value="new">Newest</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <p id="result-count" class="text-xs text-slate-500 mt-5 mb-3 px-1"></p>
 
     <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <p class="col-span-full text-center text-sm text-slate-400 py-16">Loading…</p>
+      <p class="col-span-full text-center text-sm text-slate-400 py-16"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading…</p>
     </div>
 
-    <div class="mt-10 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-      <div class="flex-1">
-        <h2 class="font-bold text-[#003366]">Own a unit at Urban Deca Homes Batangas?</h2>
-        <p class="text-sm text-slate-500 mt-0.5">List it here for free. Log in with Google, add up to 5 photos, and we'll publish it after a quick review.</p>
+    <!-- ========== OWNER CTA ========== -->
+    <div class="hero-bg relative overflow-hidden mt-12 rounded-3xl p-6 sm:p-8 text-white">
+      <div class="blob w-60 h-60 bg-[#f1c40f]/25 -top-24 -right-10"></div>
+      <div class="relative flex flex-col sm:flex-row sm:items-center gap-5">
+        <div class="glass-dark w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-house-user text-2xl text-[#f1c40f]"></i></div>
+        <div class="flex-1">
+          <h2 class="text-lg sm:text-xl font-bold">Own a unit at Urban Deca Homes Batangas?</h2>
+          <p class="text-sm text-white/75 mt-1">List it here for free. Log in with Google, add up to 5 photos, and we'll publish it after a quick review.</p>
+        </div>
+        <a href="/owner/" class="gold-btn text-[#003366] text-sm font-bold px-5 py-3 rounded-xl text-center shadow-lg shadow-black/20 whitespace-nowrap">List your unit <i class="fa-solid fa-arrow-right ml-1"></i></a>
       </div>
-      <a href="/owner/" class="bg-[#003366] hover:bg-[#002244] text-white text-sm font-semibold px-4 py-2.5 rounded-md text-center">List your unit</a>
     </div>
   </main>
 
-  <footer class="text-center text-xs text-slate-400 py-6">
+  <footer class="text-center text-xs text-slate-400 py-8 px-4">
     Listings are posted by unit owners and reviewed before publishing. This website does not handle bookings or payments.<br />
     &copy; Urban Deca Homes Batangas &middot; <a href="/" class="hover:underline">urbandecahomesbatangas.com</a>
   </footer>
@@ -74,56 +129,74 @@
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
     const sb = createClient("https://wubcupuuwxuzzxlgwcwl.supabase.co", "sb_publishable_QVObAW3x-pk_xC2-gS9jXw_PsN0wMrP");
     const CAT = { staycation: "Staycation", bed_space: "Bed Space", unit_for_rent: "Unit for Rent" };
+    const CAT_ICON = { staycation: "fa-moon", bed_space: "fa-bed", unit_for_rent: "fa-building" };
     const UNIT = { night: "night", day: "day", month: "month", head_month: "head / month" };
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const peso = (n) => "₱" + Number(n).toLocaleString("en-PH", { maximumFractionDigits: 2 });
+    const $ = (id) => document.getElementById(id);
     let all = [], cat = new URLSearchParams(location.search).get("category") || "";
 
     function render() {
-      const grid = document.getElementById("grid");
-      let rows = all.filter((r) => (!cat || r.category === cat) && (!document.getElementById("only-available").checked || r.available));
-      const sort = document.getElementById("sort").value;
+      const grid = $("grid");
+      const q = $("q").value.trim().toLowerCase();
+      let rows = all.filter((r) =>
+        (!cat || r.category === cat) &&
+        (!$("only-available").checked || r.available) &&
+        (!q || [r.title, r.building, r.description, ...(r.inclusions || [])].join(" ").toLowerCase().includes(q)));
+      const sort = $("sort").value;
       if (sort === "low") rows.sort((a, b) => a.price - b.price);
       if (sort === "high") rows.sort((a, b) => b.price - a.price);
       document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("chip-on", c.dataset.cat === cat));
+      $("result-count").textContent = all.length ? `${rows.length} listing${rows.length === 1 ? "" : "s"}${cat ? " in " + CAT[cat] : ""}` : "";
       if (!rows.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-16 text-sm text-slate-400 border border-dashed border-slate-300 rounded-xl bg-white">No listings ${cat ? "in this category " : ""}yet. <a href="/owner/" class="text-[#003366] font-semibold hover:underline">List your unit</a></div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 bg-white/70">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#003366] to-[#004080] flex items-center justify-center"><i class="fa-solid fa-house text-[#f1c40f] text-xl"></i></div>
+          <p class="text-sm text-slate-500 mt-4">${q ? "No listings match your search." : `No listings ${cat ? "in this category " : ""}yet.`}</p>
+          <a href="/owner/" class="inline-block mt-3 text-sm text-[#003366] font-semibold hover:underline">List your unit <i class="fa-solid fa-arrow-right text-xs"></i></a></div>`;
         return;
       }
       grid.innerHTML = rows.map((r) => `
-        <a href="/rentals/${encodeURIComponent(r.slug)}/" class="group bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-          <div class="relative h-48 bg-slate-200 overflow-hidden">
-            <img src="${esc(r.photos[0] || "")}" alt="${esc(r.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${r.available ? "" : "grayscale"}" />
-            <span class="absolute top-2.5 left-2.5 bg-[#003366]/85 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded">${CAT[r.category] || ""}</span>
-            ${r.available ? "" : `<span class="absolute top-2.5 right-2.5 bg-red-600 text-white text-[10px] font-bold uppercase px-2 py-1 rounded">Fully booked</span>`}
-            ${r.photos.length > 1 ? `<span class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded"><i class="fa-regular fa-images"></i> ${r.photos.length}</span>` : ""}
+        <a href="/rentals/${encodeURIComponent(r.slug)}/" class="card group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm flex flex-col">
+          <div class="relative h-52 bg-slate-200 overflow-hidden">
+            <img src="${esc(r.photos[0] || "")}" alt="${esc(r.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ${r.available ? "" : "grayscale"}" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#001f3f]/85 via-[#001f3f]/10 to-transparent"></div>
+            <span class="glass-chip absolute top-3 left-3 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full"><i class="fa-solid ${CAT_ICON[r.category] || "fa-house"} text-[#f1c40f] mr-1"></i>${CAT[r.category] || ""}</span>
+            ${r.available
+              ? `<span class="glass-chip absolute top-3 right-3 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full"><span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1 align-middle"></span>Available</span>`
+              : `<span class="absolute top-3 right-3 bg-red-600/90 text-white text-[10px] font-bold uppercase px-2.5 py-1 rounded-full">Fully booked</span>`}
+            <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 text-white">
+              <div class="glass-chip rounded-xl px-3 py-1.5"><span class="text-lg font-extrabold">${peso(r.price)}</span><span class="text-[11px] text-white/80"> / ${UNIT[r.price_unit] || ""}</span></div>
+              ${r.photos.length > 1 ? `<span class="glass-chip text-[10px] px-2 py-1 rounded-full"><i class="fa-regular fa-images mr-0.5"></i> ${r.photos.length}</span>` : ""}
+            </div>
           </div>
+          <div class="accent h-0.5 bg-gradient-to-r from-[#f1c40f] to-[#f39c12]"></div>
           <div class="p-4 flex-1 flex flex-col">
             <h3 class="font-bold text-[#003366] leading-snug line-clamp-2">${esc(r.title)}</h3>
-            ${r.building ? `<p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-building text-[#f1c40f] mr-1"></i>${esc(r.building)}</p>` : ""}
+            ${r.building ? `<p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-building text-[#d4ac0d] mr-1"></i>${esc(r.building)}</p>` : ""}
             <p class="text-xs text-slate-500 mt-2 line-clamp-2">${esc(r.description)}</p>
-            <div class="mt-auto pt-3 flex items-end justify-between gap-2">
-              <div><span class="text-lg font-bold text-[#003366]">${peso(r.price)}</span><span class="text-xs text-slate-500"> / ${UNIT[r.price_unit] || ""}</span></div>
-              <span class="text-xs font-semibold text-[#003366] group-hover:underline whitespace-nowrap">View <i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+            <div class="mt-auto pt-4 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1 min-w-0">${(r.inclusions || []).slice(0, 2).map((i) => `<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full truncate max-w-[110px]">${esc(i)}</span>`).join("")}</div>
+              <span class="text-xs font-semibold text-[#003366] whitespace-nowrap group-hover:translate-x-0.5 transition-transform">View <i class="fa-solid fa-chevron-right text-[10px]"></i></span>
             </div>
           </div>
         </a>`).join("");
     }
 
-    document.getElementById("cat-chips").addEventListener("click", (e) => {
+    $("cat-chips").addEventListener("click", (e) => {
       const b = e.target.closest(".chip"); if (!b) return;
       cat = b.dataset.cat;
       const u = new URL(location.href); cat ? u.searchParams.set("category", cat) : u.searchParams.delete("category"); history.replaceState(null, "", u);
       render();
     });
-    document.getElementById("only-available").addEventListener("change", render);
-    document.getElementById("sort").addEventListener("change", render);
+    $("only-available").addEventListener("change", render);
+    $("sort").addEventListener("change", render);
+    $("q").addEventListener("input", render);
 
     const { data, error } = await sb.from("rental_listings")
-      .select("slug,category,title,building,price,price_unit,description,photos,available,approved_at")
+      .select("slug,category,title,building,price,price_unit,description,inclusions,photos,available,approved_at")
       .order("approved_at", { ascending: false }).limit(300);
-    if (error) document.getElementById("grid").innerHTML = `<p class="col-span-full text-center text-sm text-red-500 py-16">Could not load listings. Please refresh.</p>`;
-    else { all = data; render(); }
+    if (error) $("grid").innerHTML = `<p class="col-span-full text-center text-sm text-red-500 py-16">Could not load listings. Please refresh.</p>`;
+    else { all = data; $("stat-available").textContent = all.filter((r) => r.available).length; render(); }
   </script>
 </body>
 </html>
