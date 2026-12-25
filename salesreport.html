@@ -130,6 +130,10 @@
         .inv-slot { padding: 10px 5px; border-radius: 4px; font-size: 11px; font-weight: 700; text-align: center; background: #f8fafc; border: 1px solid var(--dashboard-card-border); transition: 0.1s; cursor: default; color: var(--dashboard-text-main); }
         .inv-slot.available { border-left: 4px solid #6b7280; color: #6b7280; } /* gray = available (hindi pa nabibili o nare-reserve) */
         .inv-slot.taken { background: var(--status-taken); color: white; border-color: var(--status-taken); }
+        .inv-slot.reopen { background: rgba(5, 150, 105, 0.12); border-color: #059669; border-left: 4px solid #059669; color: #047857; } /* green = re-open (puwede ulit ibenta) */
+        .inv-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; font-size: 13px; color: var(--dashboard-text-muted); }
+        .inv-legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .inv-legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
         
         .edit-mode-active .inv-slot { cursor: pointer; }
         .edit-mode-active .inv-slot:hover { border-color: var(--accent-gold); background: rgba(217, 119, 6, 0.15); color: var(--accent-gold); }
@@ -413,6 +417,7 @@
                     <button class="sub-btn" onclick="switchTypeTab(this, 'p2')">Parking 2</button>
                 </div>
 
+                <div class="inv-legend" id="invLegend"></div>
                 <div id="inventoryGridContainer" class="inv-grid"></div>
             </div>
         </div>
@@ -1250,19 +1255,42 @@
             } else if(activeType === 'p2') {
                 for(let i=1; i<=87; i++) list.push(`MP0${activeBldg}${i.toString().padStart(3, '0')}`);
             }
+            const counts = { Available: 0, Reopen: 0, Taken: 0 };
             list.forEach(id => {
                 const status = inventoryData[id] || 'Available';
+                counts[status] = (counts[status] || 0) + 1;
                 const div = document.createElement('div');
                 div.className = `inv-slot ${status.toLowerCase()}`;
                 div.textContent = id;
-                div.onclick = () => { if(isEditMode) toggleSlot(id, status); };
+                if(status === 'Reopen') div.title = 'Re-open';
+                div.onclick = () => { if(isEditMode) pickSlotStatus(id, status); };
                 container.appendChild(div);
             });
+            document.getElementById('invLegend').innerHTML =
+                `<span><i style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #6b7280;"></i>Available (${counts.Available})</span>` +
+                `<span><i style="background:rgba(5,150,105,0.12); border:1px solid #059669; border-left:4px solid #059669;"></i>Re-open (${counts.Reopen})</span>` +
+                `<span><i style="background:var(--status-taken);"></i>Reserved / Sold (${counts.Taken})</span>`;
         }
 
-        async function toggleSlot(id, cur) {
-            const next = cur === 'Available' ? 'Taken' : 'Available';
-            await dbWrite(() => db.ref(`inventory/${id}`).set(next));
+        // Inventory status: Available (gray), Reopen (green, can be sold again), Taken (red = reserved or sold)
+        const SLOT_STATUS = { Available: 'Available', Reopen: 'Re-open', Taken: 'Reserved / Sold' };
+
+        async function pickSlotStatus(id, cur) {
+            const { value } = await Swal.fire({
+                title: id,
+                input: 'radio',
+                inputOptions: SLOT_STATUS,
+                inputValue: cur,
+                showCancelButton: true,
+                confirmButtonText: 'Save',
+                confirmButtonColor: '#d97706'
+            });
+            if(value && value !== cur) await setSlotStatus(id, value);
+        }
+
+        async function setSlotStatus(id, next) {
+            if(!SLOT_STATUS[next]) return false;
+            return dbWrite(() => db.ref(`inventory/${id}`).set(next));
         }
 
         // ---- Encode New Sales: unit / parking selection ----
@@ -1270,8 +1298,9 @@
 
         function slotLabel(code) {
             const b = code.charAt(code.startsWith('B0') ? 2 : 3);
-            if(code.startsWith('B0')) return `${code}  (${b}-${parseInt(code.charAt(4))}-${code.slice(5)})`;
-            return code;
+            const tag = inventoryData[code] === 'Reopen' ? '  · Re-open' : '';
+            if(code.startsWith('B0')) return `${code}  (${b}-${parseInt(code.charAt(4))}-${code.slice(5)})${tag}`;
+            return code + tag;
         }
 
         function availableSlots(kind) {
@@ -1288,7 +1317,7 @@
                     groups.push({ label: `Building ${b} - Parking 1`, list: p1 }, { label: `Building ${b} - Parking 2`, list: p2 });
                 }
             }
-            return groups.map(g => ({ label: g.label, list: g.list.filter(c => (inventoryData[c] || 'Available') === 'Available' && !pickedSlots[kind].includes(c)) }));
+            return groups.map(g => ({ label: g.label, list: g.list.filter(c => (inventoryData[c] || 'Available') !== 'Taken' && !pickedSlots[kind].includes(c)) }));
         }
 
         function renderSlotPickers() {
