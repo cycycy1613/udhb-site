@@ -33,4 +33,10 @@
     <priority>0.6</priority>
   </url>
   <!-- news:end -->
+  <!-- rentals:start -->
+  <url>
+    <loc>https://urbandecahomesbatangas.com/rentals/</loc>
+    <priority>0.7</priority>
+  </url>
+  <!-- rentals:end -->
 </urlset>

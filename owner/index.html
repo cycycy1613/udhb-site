@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Portal | Units for Rent | Urban Deca Homes Batangas</title>
+  <meta name="description" content="Unit owners at Urban Deca Homes Batangas: list your staycation, bed space or unit for rent for free." />
+  <meta name="robots" content="noindex" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="List your unit for rent | Urban Deca Homes Batangas" />
+  <meta property="og:description" content="Unit owners: list your staycation, bed space or unit for rent for free. Log in with Google." />
+  <meta property="og:image" content="https://proudtobeinc.wordpress.com/wp-content/uploads/2026/09/screenshot-2025-09-02-091838.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    .inp { width: 100%; padding: .55rem .75rem; border: 1px solid #cbd5e1; border-radius: .4rem; font-size: .85rem; background: #fff; }
+    .inp:focus { outline: none; box-shadow: 0 0 0 2px #00336633; border-color: #003366; }
+    .lbl { display: block; font-size: .7rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .3rem; }
+    .cat-opt input:checked + div { border-color: #003366; background: #00336608; box-shadow: 0 0 0 2px #003366; }
+    .tab-on { background: #fff; color: #003366; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-700 min-h-screen flex flex-col">
+  <header class="bg-[#003366] text-white">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <a href="/" class="font-bold text-sm sm:text-base tracking-tight">URBAN DECA HOMES <span class="text-[#f1c40f]">BATANGAS</span></a>
+      <div class="flex items-center gap-3 text-xs">
+        <a href="/rentals/" class="hover:underline">Units for Rent</a>
+        <button id="btn-logout" class="hidden bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-1.5 rounded-md">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto w-full px-4 py-6 flex-1">
+    <!-- Logged out -->
+    <section id="view-login" class="hidden">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-10 text-center max-w-lg mx-auto">
+        <div class="w-14 h-14 rounded-full bg-[#f1c40f]/20 text-[#003366] flex items-center justify-center mx-auto text-2xl"><i class="fa-solid fa-key"></i></div>
+        <h1 class="text-2xl font-bold text-[#003366] mt-4">Owner Portal</h1>
+        <p class="text-sm text-slate-500 mt-2">Own a unit at <b>Urban Deca Homes Batangas</b>? List it as a <b>Staycation</b>, <b>Bed Space</b> or <b>Unit for Rent</b> for free.</p>
+        <ul class="text-left text-sm text-slate-600 mt-5 space-y-2 max-w-xs mx-auto">
+          <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i>Log in with your Google account</li>
+          <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i>Up to 5 listings, 5 photos each</li>
+          <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i>Renters contact you directly</li>
+          <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i>Published after a quick review</li>
+        </ul>
+        <button id="btn-google" class="mt-6 w-full max-w-xs mx-auto flex items-center justify-center gap-2.5 border border-slate-300 hover:bg-slate-50 rounded-md py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          Continue with Google
+        </button>
+        <p id="login-error" class="hidden text-xs text-red-600 mt-3"></p>
+        <p class="text-[11px] text-slate-400 mt-4">By continuing you agree to the <a href="/terms/" class="underline">Terms of Use</a> and <a href="/privacy/" class="underline">Privacy Policy</a>.</p>
+      </div>
+    </section>
+
+    <!-- Logged in -->
+    <section id="view-app" class="hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl font-bold text-[#003366]">Hi, <span id="me-name"></span></h1>
+          <p class="text-xs text-slate-500" id="me-email"></p>
+        </div>
+        <div id="tabs" class="hidden bg-slate-200 p-1 rounded-lg text-xs font-semibold flex gap-1 self-start">
+          <button data-tab="mine" class="tab tab-on px-3 py-1.5 rounded-md">My listings</button>
+          <button data-tab="approvals" class="tab px-3 py-1.5 rounded-md">Approvals <span id="pending-count" class="hidden ml-1 bg-red-600 text-white rounded-full px-1.5"></span></button>
+        </div>
+      </div>
+
+      <!-- My listings -->
+      <div id="tab-mine">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-slate-800">My listings <span id="mine-count" class="text-slate-400 font-normal text-sm"></span></h2>
+          <button id="btn-new" class="bg-[#003366] hover:bg-[#002244] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow"><i class="fa-solid fa-plus mr-1"></i> Add listing</button>
+        </div>
+        <div id="mine-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Approvals (admin) -->
+      <div id="tab-approvals" class="hidden space-y-8">
+        <div><h2 class="font-bold text-slate-800 mb-3">Waiting for approval</h2><div id="pending-list" class="space-y-4"></div></div>
+        <div><h2 class="font-bold text-slate-800 mb-3">Reports from visitors</h2><div id="reports-list" class="space-y-2"></div></div>
+        <div><h2 class="font-bold text-slate-800 mb-3">Live listings</h2><div id="live-list" class="space-y-2"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Listing form -->
+  <div id="form-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <form id="listing-form" class="bg-white w-full sm:max-w-2xl sm:rounded-xl shadow-2xl min-h-screen sm:min-h-0 sm:max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b sticky top-0 bg-white sm:rounded-t-xl z-10">
+        <h3 id="form-title" class="font-bold text-[#003366]">Add listing</h3>
+        <button type="button" data-close class="text-slate-400 hover:text-slate-700 text-lg p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="px-5 py-4 space-y-5 overflow-y-auto flex-1">
+        <p id="form-note" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-md p-2.5"></p>
+        <div>
+          <span class="lbl">Category</span>
+          <div class="grid grid-cols-3 gap-2" id="cat-options">
+            <label class="cat-opt cursor-pointer"><input type="radio" name="category" value="staycation" class="sr-only" required /><div class="border border-slate-300 rounded-lg p-2.5 text-center"><i class="fa-solid fa-umbrella-beach text-[#003366]"></i><div class="text-xs font-semibold mt-1">Staycation</div></div></label>
+            <label class="cat-opt cursor-pointer"><input type="radio" name="category" value="bed_space" class="sr-only" /><div class="border border-slate-300 rounded-lg p-2.5 text-center"><i class="fa-solid fa-bed text-[#003366]"></i><div class="text-xs font-semibold mt-1">Bed Space</div></div></label>
+            <label class="cat-opt cursor-pointer"><input type="radio" name="category" value="unit_for_rent" class="sr-only" /><div class="border border-slate-300 rounded-lg p-2.5 text-center"><i class="fa-solid fa-house text-[#003366]"></i><div class="text-xs font-semibold mt-1">Unit for Rent</div></div></label>
+          </div>
+        </div>
+        <div><label class="lbl" for="f-title">Listing title / unit name</label><input id="f-title" class="inp" maxlength="90" required placeholder="e.g. Cozy Studio Staycation with Netflix" /></div>
+        <div><label class="lbl" for="f-building">Tower / building (optional)</label><input id="f-building" class="inp" maxlength="60" placeholder="e.g. Building 3, 5th floor" /><p class="text-[11px] text-slate-400 mt-1">Units at Urban Deca Homes Batangas only. No need to put your exact unit number.</p></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="lbl" for="f-price">Price (₱)</label><input id="f-price" class="inp" type="number" min="1" step="1" inputmode="numeric" required placeholder="e.g. 1500" /></div>
+          <div><label class="lbl" for="f-unit">Per</label>
+            <select id="f-unit" class="inp" required>
+              <option value="night">night</option><option value="day">day</option><option value="month">month</option><option value="head_month">head / month</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <span class="lbl">Photos (up to 5, first photo is the cover)</span>
+          <div id="photo-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+          <label id="photo-add" class="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-[#003366] border border-dashed border-[#003366]/50 rounded-md px-3 py-2 cursor-pointer hover:bg-[#003366]/5">
+            <i class="fa-solid fa-camera"></i> Add photos <input id="f-photos" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+          <p id="photo-status" class="text-[11px] text-slate-400 mt-1">Photos are resized automatically.</p>
+        </div>
+        <div><label class="lbl" for="f-desc">Description</label><textarea id="f-desc" class="inp" rows="5" maxlength="3000" required placeholder="Describe the unit: size, number of beds, house rules, minimum stay, check-in time, nearby places…"></textarea></div>
+        <div>
+          <span class="lbl">Inclusions</span>
+          <div id="incl" class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5 text-sm"></div>
+          <input id="f-incl-other" class="inp mt-2" maxlength="200" placeholder="Other inclusions, separated by commas" />
+        </div>
+        <div class="border-t pt-4">
+          <span class="lbl">Shown on your listing</span>
+          <div class="space-y-3">
+            <div><label class="lbl !normal-case !font-semibold" for="f-owner">Your name (shown as "Unit owner")</label><input id="f-owner" class="inp" maxlength="60" required /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="lbl !normal-case !font-semibold" for="f-phone">Mobile number</label><input id="f-phone" class="inp" maxlength="30" inputmode="tel" placeholder="09XX XXX XXXX" /></div>
+              <div><label class="lbl !normal-case !font-semibold" for="f-whatsapp">WhatsApp (optional)</label><input id="f-whatsapp" class="inp" maxlength="30" inputmode="tel" placeholder="09XX XXX XXXX" /></div>
+              <div><label class="lbl !normal-case !font-semibold" for="f-messenger">Messenger / FB (optional)</label><input id="f-messenger" class="inp" maxlength="200" placeholder="facebook.com/yourname" /></div>
+            </div>
+            <p class="text-[11px] text-slate-400">At least one contact is required. Renters will contact you directly.</p>
+          </div>
+        </div>
+        <label class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md p-3">
+          <input id="f-terms" type="checkbox" required class="mt-0.5 accent-[#003366]" />
+          <span>I am the owner of this unit at Urban Deca Homes Batangas, or I am allowed by the owner to rent it out. The details and photos are true. I agree that my name and the contact details above are shown publicly, that listings are reviewed before publishing and may be hidden or removed, and that this website does not handle bookings or payments between me and renters. I agree to the <a href="/terms/" target="_blank" class="underline">Terms of Use</a> and <a href="/privacy/" target="_blank" class="underline">Privacy Policy</a>.</span>
+        </label>
+        <p id="form-error" class="hidden text-xs text-red-600"></p>
+      </div>
+      <div class="px-5 py-4 border-t flex gap-2.5 sticky bottom-0 bg-white sm:rounded-b-xl">
+        <button type="button" data-close class="w-1/3 py-2.5 rounded-md border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-50">Cancel</button>
+        <button type="submit" id="btn-submit" class="flex-1 py-2.5 rounded-md bg-[#003366] hover:bg-[#002244] text-white text-sm font-semibold shadow disabled:opacity-60">Submit for approval</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg z-[60]"></div>
+
+  <footer class="text-center text-xs text-slate-400 py-6">&copy; Urban Deca Homes Batangas &middot; <a href="/" class="hover:underline">urbandecahomesbatangas.com</a></footer>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+    const SUPABASE_URL = "https://wubcupuuwxuzzxlgwcwl.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QVObAW3x-pk_xC2-gS9jXw_PsN0wMrP";
+    const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const BUCKET = "rental-photos";
+    const MAX_LISTINGS = 5, MAX_PHOTOS = 5;
+    const CAT = { staycation: "Staycation", bed_space: "Bed Space", unit_for_rent: "Unit for Rent" };
+    const UNIT = { night: "night", day: "day", month: "month", head_month: "head / month" };
+    const DEFAULT_UNIT = { staycation: "night", bed_space: "head_month", unit_for_rent: "month" };
+    const INCLUSIONS = ["WiFi", "Aircon", "Smart TV", "Netflix", "Kitchen / cooking allowed", "Refrigerator", "Washing machine",
+      "Hot shower", "Bed linens & towels", "Fully furnished", "Parking", "Pool access", "Water & electricity included", "Pet-friendly"];
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const peso = (n) => "₱" + Number(n).toLocaleString("en-PH", { maximumFractionDigits: 2 });
+    const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.add("hidden"), 3500); };
+
+    let user = null, isAdmin = false, mine = [], liveById = {}, editing = null, photos = [];
+
+    // ---------------------------------------------------------------- auth
+    $("btn-google").onclick = async () => {
+      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/owner/" } });
+      if (error) { $("login-error").textContent = "Google login is not available right now. Please try again later."; $("login-error").classList.remove("hidden"); }
+    };
+    $("btn-logout").onclick = async () => { await sb.auth.signOut(); location.href = "/owner/"; };
+
+    async function start() {
+      const { data: { session } } = await sb.auth.getSession();
+      user = session?.user || null;
+      $("btn-logout").classList.toggle("hidden", !user);
+      $("view-login").classList.toggle("hidden", !!user);
+      $("view-app").classList.toggle("hidden", !user);
+      if (!user) return;
+      const meta = user.user_metadata || {};
+      $("me-name").textContent = (meta.full_name || meta.name || (user.email || "").split("@")[0] || "").split(" ")[0] || "there";
+      $("me-email").textContent = user.email || "";
+      const { data } = await sb.rpc("is_admin"); isAdmin = data === true;
+      $("tabs").classList.toggle("hidden", !isAdmin);
+      await loadMine();
+      if (isAdmin) { await loadAdmin(); if (location.hash === "#approvals") showTab("approvals"); }
+    }
+    sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT") setTimeout(start, 0); });
+
+    // ---------------------------------------------------------------- tabs
+    function showTab(name) {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("tab-on", b.dataset.tab === name));
+      $("tab-mine").classList.toggle("hidden", name !== "mine");
+      $("tab-approvals").classList.toggle("hidden", name !== "approvals");
+      history.replaceState(null, "", name === "approvals" ? "#approvals" : location.pathname);
+    }
+    $("tabs").addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) showTab(b.dataset.tab); });
+
+    // ---------------------------------------------------------------- my listings
+    async function loadMine() {
+      const [{ data: subs }, { data: lives }] = await Promise.all([
+        sb.from("rental_submissions").select("*").eq("owner_id", user.id).order("submitted_at", { ascending: false }),
+        sb.from("rental_listings").select("id,slug,available,hidden,photos").eq("owner_id", user.id),
+      ]);
+      mine = subs || []; liveById = Object.fromEntries((lives || []).map((l) => [l.id, l]));
+      $("mine-count").textContent = `(${mine.length}/${MAX_LISTINGS})`;
+      $("btn-new").disabled = mine.length >= MAX_LISTINGS;
+      $("btn-new").classList.toggle("opacity-50", mine.length >= MAX_LISTINGS);
+      const list = $("mine-list");
+      if (!mine.length) {
+        list.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-sm text-slate-500">You have no listings yet.<br><button class="mt-3 text-[#003366] font-semibold hover:underline" onclick="document.getElementById('btn-new').click()">Add your first listing</button></div>`;
+        return;
+      }
+      list.innerHTML = mine.map((s) => {
+        const live = liveById[s.id];
+        const badge = s.status === "approved" ? `<span class="bg-emerald-100 text-emerald-700">Approved</span>`
+          : s.status === "rejected" ? `<span class="bg-red-100 text-red-700">Not approved</span>` : `<span class="bg-amber-100 text-amber-700">Waiting for approval</span>`;
+        return `<div class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex gap-3">
+          <img src="${esc(s.photos[0])}" class="w-24 h-20 sm:w-32 sm:h-24 object-cover rounded-lg bg-slate-200 flex-shrink-0" alt="" />
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase [&>span]:px-1.5 [&>span]:py-0.5 [&>span]:rounded">${badge}
+              ${live ? (live.hidden ? `<span class="bg-slate-200 text-slate-600">Hidden by admin</span>` : `<span class="bg-[#003366] text-white">Live</span>`) : ""}
+              <span class="bg-slate-100 text-slate-500">${CAT[s.category]}</span></div>
+            <h3 class="font-semibold text-slate-800 mt-1 truncate">${esc(s.title)}</h3>
+            <p class="text-xs text-slate-500">${peso(s.price)} / ${UNIT[s.price_unit]}</p>
+            ${s.status === "rejected" && s.reject_reason ? `<p class="text-xs text-red-600 mt-1"><b>Reason:</b> ${esc(s.reject_reason)}</p>` : ""}
+            ${s.status === "pending" && live ? `<p class="text-[11px] text-slate-500 mt-1">Your changes are waiting for approval. The current version stays live until then.</p>` : ""}
+            <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
+              <button data-edit="${s.id}" class="px-2.5 py-1.5 rounded-md border border-slate-300 hover:bg-slate-50"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
+              ${live && !live.hidden ? `<a href="/rentals/${encodeURIComponent(live.slug)}/" target="_blank" class="px-2.5 py-1.5 rounded-md border border-slate-300 hover:bg-slate-50"><i class="fa-solid fa-up-right-from-square mr-1"></i>View</a>` : ""}
+              ${live ? `<label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border ${live.available ? "border-emerald-300 bg-emerald-50 text-emerald-700" : "border-red-300 bg-red-50 text-red-700"} cursor-pointer"><input type="checkbox" data-avail="${s.id}" ${live.available ? "checked" : ""} class="accent-emerald-600" />${live.available ? "Available" : "Fully booked"}</label>` : ""}
+              <button data-del="${s.id}" class="px-2.5 py-1.5 rounded-md text-red-600 hover:bg-red-50 ml-auto"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
+            </div>
+          </div></div>`;
+      }).join("");
+    }
+
+    $("mine-list").addEventListener("click", async (e) => {
+      const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+      if (ed) openForm(mine.find((s) => s.id === ed.dataset.edit));
+      if (del) {
+        const s = mine.find((x) => x.id === del.dataset.del);
+        if (!confirm(`Delete "${s.title}"? It will be removed from the website. This cannot be undone.`)) return;
+        const { data, error } = await sb.from("rental_submissions").delete().eq("id", s.id).select("id");
+        if (error || !data?.length) return toast("Could not delete. Please try again.");
+        const used = new Set([...(s.photos || []), ...((liveById[s.id] || {}).photos || [])]);
+        await removePhotos([...used]);
+        if (liveById[s.id]) publishPages();
+        toast("Listing deleted."); loadMine();
+      }
+    });
+    $("mine-list").addEventListener("change", async (e) => {
+      const a = e.target.closest("[data-avail]"); if (!a) return;
+      const { error } = await sb.rpc("set_rental_available", { p_id: a.dataset.avail, p_available: a.checked });
+      toast(error ? "Could not update. Please try again." : (a.checked ? "Marked as available." : "Marked as fully booked."));
+      loadMine();
+    });
+
+    // ---------------------------------------------------------------- photos
+    const photoPrefix = () => `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${user.id}/`;
+    const pathOf = (url) => url.startsWith(`${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/`) ? url.slice(`${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/`.length) : null;
+    async function removePhotos(urls) {
+      const paths = urls.map(pathOf).filter((p) => p && p.startsWith(user.id + "/"));
+      if (paths.length) await sb.storage.from(BUCKET).remove(paths);
+    }
+    function shrink(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const tryAt = (max, q) => {
+            const scale = Math.min(1, max / Math.max(img.width, img.height));
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            c.toBlob((b) => {
+              if (!b) return reject(new Error("resize failed"));
+              if (b.size > 950000 && max > 900) return tryAt(max - 300, Math.max(0.6, q - 0.08));
+              resolve(b);
+            }, "image/jpeg", q);
+          };
+          tryAt(1600, 0.82);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("not an image")); };
+        img.src = url;
+      });
+    }
+    function renderPhotos() {
+      $("photo-grid").innerHTML = photos.map((p, i) => `<div class="relative aspect-square rounded-lg overflow-hidden bg-slate-200 group">
+        <img src="${esc(p)}" class="w-full h-full object-cover" alt="" />
+        ${i === 0 ? `<span class="absolute bottom-1 left-1 bg-[#003366] text-white text-[9px] font-bold px-1.5 py-0.5 rounded">COVER</span>` : `<button type="button" data-cover="${i}" class="absolute bottom-1 left-1 bg-white/90 text-[#003366] text-[9px] font-bold px-1.5 py-0.5 rounded">Make cover</button>`}
+        <button type="button" data-rm="${i}" class="absolute top-1 right-1 bg-red-600 text-white w-5 h-5 rounded-full text-[10px]" title="Remove"><i class="fa-solid fa-xmark"></i></button></div>`).join("");
+      $("photo-add").classList.toggle("hidden", photos.length >= MAX_PHOTOS);
+    }
+    $("photo-grid").addEventListener("click", (e) => {
+      const rm = e.target.closest("[data-rm]"), cv = e.target.closest("[data-cover]");
+      if (rm) photos.splice(+rm.dataset.rm, 1);
+      if (cv) photos.unshift(photos.splice(+cv.dataset.cover, 1)[0]);
+      renderPhotos();
+    });
+    $("f-photos").addEventListener("change", async (e) => {
+      const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length); e.target.value = "";
+      for (const [n, f] of files.entries()) {
+        $("photo-status").textContent = `Uploading photo ${n + 1} of ${files.length}…`;
+        try {
+          const blob = await shrink(f);
+          const path = `${user.id}/${crypto.randomUUID()}.jpg`;
+          const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+          if (error) throw error;
+          photos.push(photoPrefix() + path.split("/")[1]); renderPhotos();
+        } catch (err) { console.warn(err); toast("A photo could not be uploaded. Please try another photo."); }
+      }
+      $("photo-status").textContent = "Photos are resized automatically.";
+    });
+
+    // ---------------------------------------------------------------- form
+    $("incl").innerHTML = INCLUSIONS.map((x) => `<label class="flex items-center gap-2"><input type="checkbox" value="${esc(x)}" class="accent-[#003366]" />${esc(x)}</label>`).join("");
+    $("cat-options").addEventListener("change", (e) => { if (e.target.name === "category" && !editing) $("f-unit").value = DEFAULT_UNIT[e.target.value]; });
+    document.querySelectorAll("[data-close]").forEach((b) => b.onclick = closeForm);
+    $("btn-new").onclick = () => openForm(null);
+    let originalPhotos = [];
+
+    function openForm(s) {
+      if (!s && mine.length >= MAX_LISTINGS) return toast(`You can have up to ${MAX_LISTINGS} listings.`);
+      editing = s; photos = [...(s?.photos || [])]; originalPhotos = [...photos];
+      $("listing-form").reset();
+      $("form-title").textContent = s ? "Edit listing" : "Add listing";
+      $("btn-submit").textContent = s ? "Save and submit for approval" : "Submit for approval";
+      const live = s && liveById[s.id];
+      $("form-note").classList.toggle("hidden", !live);
+      $("form-note").textContent = "Changes are reviewed before they appear. Your current listing stays live until the changes are approved.";
+      const meta = user.user_metadata || {};
+      if (s) {
+        document.querySelector(`input[name=category][value=${s.category}]`).checked = true;
+        $("f-title").value = s.title; $("f-building").value = s.building || ""; $("f-price").value = Number(s.price);
+        $("f-unit").value = s.price_unit; $("f-desc").value = s.description;
+        const known = new Set(INCLUSIONS);
+        document.querySelectorAll("#incl input").forEach((c) => c.checked = s.inclusions.includes(c.value));
+        $("f-incl-other").value = s.inclusions.filter((x) => !known.has(x)).join(", ");
+        $("f-owner").value = s.owner_name; $("f-phone").value = s.phone || ""; $("f-whatsapp").value = s.whatsapp || ""; $("f-messenger").value = s.messenger || "";
+      } else {
+        $("f-owner").value = meta.full_name || meta.name || "";
+        const last = mine[0]; if (last) { $("f-phone").value = last.phone || ""; $("f-whatsapp").value = last.whatsapp || ""; $("f-messenger").value = last.messenger || ""; $("f-owner").value = last.owner_name; }
+      }
+      $("form-error").classList.add("hidden");
+      renderPhotos();
+      $("form-modal").classList.remove("hidden"); document.body.style.overflow = "hidden";
+    }
+    async function closeForm() {
+      // photos uploaded in this session but not saved
+      const keep = new Set([...originalPhotos, ...Object.values(liveById).flatMap((l) => l.photos || []), ...mine.flatMap((m) => m.photos || [])]);
+      const unsaved = photos.filter((p) => !keep.has(p));
+      if (unsaved.length) removePhotos(unsaved);
+      $("form-modal").classList.add("hidden"); document.body.style.overflow = ""; editing = null;
+    }
+
+    $("listing-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = (m) => { $("form-error").textContent = m; $("form-error").classList.remove("hidden"); $("form-error").scrollIntoView({ block: "center", behavior: "smooth" }); };
+      const category = document.querySelector("input[name=category]:checked")?.value;
+      if (!category) return err("Please choose a category.");
+      if (!photos.length) return err("Please add at least 1 photo.");
+      const phone = $("f-phone").value.trim(), whatsapp = $("f-whatsapp").value.trim(), messenger = $("f-messenger").value.trim();
+      if (!phone && !whatsapp && !messenger) return err("Please add at least one contact (mobile, WhatsApp or Messenger).");
+      const other = $("f-incl-other").value.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 15).map((x) => x.slice(0, 40));
+      const row = {
+        category, title: $("f-title").value.trim(), building: $("f-building").value.trim() || null,
+        price: Number($("f-price").value), price_unit: $("f-unit").value, description: $("f-desc").value.trim(),
+        inclusions: [...[...document.querySelectorAll("#incl input:checked")].map((c) => c.value), ...other],
+        photos, owner_name: $("f-owner").value.trim(), phone: phone || null, whatsapp: whatsapp || null, messenger: messenger || null,
+        agreed_terms: $("f-terms").checked,
+      };
+      if (row.description.length < 10) return err("Please write a longer description.");
+      $("btn-submit").disabled = true;
+      try {
+        const q = editing ? sb.from("rental_submissions").update(row).eq("id", editing.id) : sb.from("rental_submissions").insert(row);
+        const { data, error } = await q.select("id");
+        if (error || !data?.length) return err(error?.message?.includes("up to 5") ? "You can have up to 5 listings." : "Could not save. Please check the details and try again.");
+        // photos removed from this listing that are not used anywhere else
+        const stillUsed = new Set([...photos, ...((editing && liveById[editing.id]?.photos) || [])]);
+        const dropped = originalPhotos.filter((p) => !stillUsed.has(p));
+        if (dropped.length) removePhotos(dropped);
+        originalPhotos = [...photos];
+        const { data: { session } } = await sb.auth.getSession();
+        fetch(`${SUPABASE_URL}/functions/v1/rentals-notify`, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "apikey": SUPABASE_PUBLISHABLE_KEY }, body: JSON.stringify({ action: "submitted", id: data[0].id }) }).catch(() => {});
+        $("form-modal").classList.add("hidden"); document.body.style.overflow = ""; editing = null;
+        toast("Submitted! We'll review your listing soon.");
+        await loadMine(); if (isAdmin) loadAdmin();
+      } finally { $("btn-submit").disabled = false; }
+    });
+
+    // ---------------------------------------------------------------- admin
+    async function publishPages() {
+      const { data: { session } } = await sb.auth.getSession(); if (!session || !isAdmin) return;
+      fetch(`${SUPABASE_URL}/functions/v1/publish-news`, { method: "POST", headers: { "Authorization": "Bearer " + session.access_token, "apikey": SUPABASE_PUBLISHABLE_KEY } }).catch(() => {});
+    }
+    async function loadAdmin() {
+      const [{ data: pend }, { data: live }, { data: reps }] = await Promise.all([
+        sb.from("rental_submissions").select("*").eq("status", "pending").order("submitted_at"),
+        sb.from("rental_listings").select("*").order("approved_at", { ascending: false }),
+        sb.from("rental_reports").select("*").order("created_at", { ascending: false }).limit(100),
+      ]);
+      const liveMap = Object.fromEntries((live || []).map((l) => [l.id, l]));
+      $("pending-count").textContent = pend?.length || ""; $("pending-count").classList.toggle("hidden", !pend?.length);
+      $("pending-list").innerHTML = (pend || []).length ? pend.map((s) => {
+        const old = liveMap[s.id];
+        const contacts = [s.phone && `📱 ${esc(s.phone)}`, s.whatsapp && `WhatsApp ${esc(s.whatsapp)}`, s.messenger && `Messenger ${esc(s.messenger)}`].filter(Boolean).join(" · ");
+        return `<div class="bg-white border border-slate-200 rounded-xl p-4">
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase [&>span]:px-1.5 [&>span]:py-0.5 [&>span]:rounded">
+            <span class="${old ? "bg-blue-100 text-blue-700" : "bg-amber-100 text-amber-700"}">${old ? "Edit of a live listing" : "New listing"}</span>
+            <span class="bg-slate-100 text-slate-500">${CAT[s.category]}</span>
+            <span class="bg-slate-100 text-slate-500 normal-case font-medium">${new Date(s.submitted_at).toLocaleString()}</span></div>
+          <h3 class="font-bold text-slate-800 mt-1.5">${esc(s.title)}</h3>
+          <p class="text-sm text-[#003366] font-semibold">${peso(s.price)} / ${UNIT[s.price_unit]}${s.building ? ` <span class="text-slate-500 font-normal">· ${esc(s.building)}</span>` : ""}</p>
+          ${old && (old.price != s.price || old.title !== s.title) ? `<p class="text-[11px] text-slate-500">Live now: ${esc(old.title)} · ${peso(old.price)} / ${UNIT[old.price_unit]}</p>` : ""}
+          <div class="flex gap-2 mt-2 overflow-x-auto">${s.photos.map((p) => `<a href="${esc(p)}" target="_blank"><img src="${esc(p)}" class="h-24 w-32 object-cover rounded-md bg-slate-200 flex-shrink-0" /></a>`).join("")}</div>
+          <p class="text-sm text-slate-600 whitespace-pre-line mt-2">${esc(s.description)}</p>
+          ${s.inclusions.length ? `<p class="text-xs text-slate-500 mt-2"><b>Inclusions:</b> ${s.inclusions.map(esc).join(", ")}</p>` : ""}
+          <p class="text-xs text-slate-500 mt-1"><b>Unit owner:</b> ${esc(s.owner_name)} · ${contacts}</p>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button data-approve="${s.id}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-md"><i class="fa-solid fa-check mr-1"></i>Approve</button>
+            <input data-reason="${s.id}" maxlength="300" placeholder="Reason if not approved (shown to owner)" class="inp !w-auto flex-1 min-w-[180px] !py-1.5 !text-xs" />
+            <button data-reject="${s.id}" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-2 rounded-md"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
+          </div></div>`;
+      }).join("") : `<p class="text-sm text-slate-400">Nothing to review.</p>`;
+
+      $("reports-list").innerHTML = (reps || []).length ? reps.map((r) => {
+        const l = liveMap[r.listing_id];
+        return `<div class="bg-white border border-slate-200 rounded-lg p-3 text-xs flex gap-3 items-start">
+          <div class="flex-1"><b>${esc(l ? l.title : "Listing")}</b> ${l ? `<a href="/rentals/${encodeURIComponent(l.slug)}/" target="_blank" class="text-[#003366] hover:underline ml-1">view</a>` : ""}
+          <p class="text-slate-600 mt-0.5">${esc(r.reason)}</p><p class="text-slate-400 mt-0.5">${new Date(r.created_at).toLocaleString()}</p></div>
+          <button data-delrep="${r.id}" class="text-slate-400 hover:text-red-600 p-1" title="Delete report"><i class="fa-solid fa-trash"></i></button></div>`;
+      }).join("") : `<p class="text-sm text-slate-400">No reports.</p>`;
+
+      $("live-list").innerHTML = (live || []).length ? live.map((l) => `<div class="bg-white border border-slate-200 rounded-lg p-3 text-xs flex items-center gap-3">
+          <img src="${esc(l.photos[0])}" class="w-14 h-11 object-cover rounded bg-slate-200" />
+          <div class="flex-1 min-w-0"><b class="block truncate text-slate-800">${esc(l.title)}</b><span class="text-slate-500">${CAT[l.category]} · ${peso(l.price)} / ${UNIT[l.price_unit]} · ${esc(l.owner_name)}${l.available ? "" : " · <b class='text-red-600'>Fully booked</b>"}</span></div>
+          <a href="/rentals/${encodeURIComponent(l.slug)}/" target="_blank" class="px-2 py-1.5 rounded border border-slate-300 hover:bg-slate-50">View</a>
+          <button data-hide="${l.id}" data-h="${l.hidden ? "0" : "1"}" class="px-2 py-1.5 rounded border ${l.hidden ? "border-emerald-300 text-emerald-700" : "border-slate-300 text-slate-600"} hover:bg-slate-50">${l.hidden ? "Show" : "Hide"}</button>
+          <button data-admdel="${l.id}" class="px-2 py-1.5 rounded text-red-600 hover:bg-red-50" title="Delete listing"><i class="fa-solid fa-trash"></i></button></div>`).join("")
+        : `<p class="text-sm text-slate-400">No live listings yet.</p>`;
+    }
+
+    $("tab-approvals").addEventListener("click", async (e) => {
+      const ap = e.target.closest("[data-approve]"), rj = e.target.closest("[data-reject]"), hd = e.target.closest("[data-hide]"),
+            dr = e.target.closest("[data-delrep]"), ad = e.target.closest("[data-admdel]");
+      if (ap) {
+        ap.disabled = true;
+        const { error } = await sb.rpc("approve_rental", { p_id: ap.dataset.approve });
+        if (error) { ap.disabled = false; return toast("Could not approve: " + error.message); }
+        publishPages(); toast("Approved. The listing page will be ready in 1-2 minutes.");
+      }
+      if (rj) {
+        const reason = document.querySelector(`[data-reason="${rj.dataset.reject}"]`).value.trim();
+        if (!reason) return toast("Please write a short reason so the owner knows what to fix.");
+        const { error } = await sb.rpc("reject_rental", { p_id: rj.dataset.reject, p_reason: reason });
+        if (error) return toast("Could not reject: " + error.message);
+        toast("Marked as not approved. The owner will see your reason.");
+      }
+      if (hd) {
+        const { error } = await sb.rpc("set_rental_hidden", { p_id: hd.dataset.hide, p_hidden: hd.dataset.h === "1" });
+        if (error) return toast("Could not update.");
+        publishPages(); toast(hd.dataset.h === "1" ? "Hidden from the website." : "Shown on the website again.");
+      }
+      if (dr) { await sb.from("rental_reports").delete().eq("id", dr.dataset.delrep); }
+      if (ad) {
+        if (!confirm("Delete this listing permanently? The owner will also lose it. To remove it temporarily, use Hide instead.")) return;
+        const { data, error } = await sb.from("rental_submissions").delete().eq("id", ad.dataset.admdel).select("id");
+        if (error || !data?.length) return toast("Could not delete.");
+        publishPages(); toast("Listing deleted.");
+      }
+      if (ap || rj || hd || dr || ad) { await loadAdmin(); await loadMine(); }
+    });
+
+    start();
+  </script>
+</body>
+</html>

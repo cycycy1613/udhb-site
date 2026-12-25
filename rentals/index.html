@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Units for Rent | Urban Deca Homes Batangas</title>
+  <meta name="description" content="Staycation, bed space and units for rent at Urban Deca Homes Batangas, listed by unit owners." />
+  <link rel="canonical" href="https://urbandecahomesbatangas.com/rentals/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Urban Deca Homes Batangas" />
+  <meta property="og:url" content="https://urbandecahomesbatangas.com/rentals/" />
+  <meta property="og:title" content="Units for Rent | Urban Deca Homes Batangas" />
+  <meta property="og:description" content="Staycation, bed space and units for rent at Urban Deca Homes Batangas, listed by unit owners." />
+  <meta property="og:image" content="https://proudtobeinc.wordpress.com/wp-content/uploads/2026/09/screenshot-2025-09-02-091838.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    .chip-on { background: #003366; color: #fff; border-color: #003366; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-700 min-h-screen flex flex-col">
+  <header class="bg-[#003366] text-white">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <a href="/" class="font-bold text-sm sm:text-base tracking-tight">URBAN DECA HOMES <span class="text-[#f1c40f]">BATANGAS</span></a>
+      <a href="/owner/" class="bg-[#f1c40f] hover:bg-[#f39c12] text-[#003366] font-bold text-xs px-3 py-2 rounded-md whitespace-nowrap"><i class="fa-solid fa-key mr-1"></i> List your unit</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+    <div class="mb-5">
+      <h1 class="text-2xl sm:text-3xl font-bold text-[#003366] tracking-tight">Units for Rent</h1>
+      <p class="text-sm text-slate-500 mt-1">Staycation, bed space and units for rent at Urban Deca Homes Batangas, listed by the unit owners. Contact the owner directly.</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
+      <div id="cat-chips" class="flex flex-wrap gap-2">
+        <button data-cat="" class="chip chip-on border border-slate-300 bg-white text-xs font-semibold px-3 py-1.5 rounded-full">All</button>
+        <button data-cat="staycation" class="chip border border-slate-300 bg-white text-xs font-semibold px-3 py-1.5 rounded-full">Staycation</button>
+        <button data-cat="bed_space" class="chip border border-slate-300 bg-white text-xs font-semibold px-3 py-1.5 rounded-full">Bed Space</button>
+        <button data-cat="unit_for_rent" class="chip border border-slate-300 bg-white text-xs font-semibold px-3 py-1.5 rounded-full">Unit for Rent</button>
+      </div>
+      <div class="flex gap-2 sm:ml-auto">
+        <label class="flex items-center gap-1.5 text-xs text-slate-600 bg-white border border-slate-300 rounded-md px-2.5 py-1.5"><input type="checkbox" id="only-available" class="accent-[#003366]" /> Available only</label>
+        <select id="sort" class="text-xs bg-white border border-slate-300 rounded-md px-2 py-1.5">
+          <option value="new">Newest</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <p class="col-span-full text-center text-sm text-slate-400 py-16">Loading…</p>
+    </div>
+
+    <div class="mt-10 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+      <div class="flex-1">
+        <h2 class="font-bold text-[#003366]">Own a unit at Urban Deca Homes Batangas?</h2>
+        <p class="text-sm text-slate-500 mt-0.5">List it here for free. Log in with Google, add up to 5 photos, and we'll publish it after a quick review.</p>
+      </div>
+      <a href="/owner/" class="bg-[#003366] hover:bg-[#002244] text-white text-sm font-semibold px-4 py-2.5 rounded-md text-center">List your unit</a>
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-6">
+    Listings are posted by unit owners and reviewed before publishing. This website does not handle bookings or payments.<br />
+    &copy; Urban Deca Homes Batangas &middot; <a href="/" class="hover:underline">urbandecahomesbatangas.com</a>
+  </footer>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+    const sb = createClient("https://wubcupuuwxuzzxlgwcwl.supabase.co", "sb_publishable_QVObAW3x-pk_xC2-gS9jXw_PsN0wMrP");
+    const CAT = { staycation: "Staycation", bed_space: "Bed Space", unit_for_rent: "Unit for Rent" };
+    const UNIT = { night: "night", day: "day", month: "month", head_month: "head / month" };
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const peso = (n) => "₱" + Number(n).toLocaleString("en-PH", { maximumFractionDigits: 2 });
+    let all = [], cat = new URLSearchParams(location.search).get("category") || "";
+
+    function render() {
+      const grid = document.getElementById("grid");
+      let rows = all.filter((r) => (!cat || r.category === cat) && (!document.getElementById("only-available").checked || r.available));
+      const sort = document.getElementById("sort").value;
+      if (sort === "low") rows.sort((a, b) => a.price - b.price);
+      if (sort === "high") rows.sort((a, b) => b.price - a.price);
+      document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("chip-on", c.dataset.cat === cat));
+      if (!rows.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-16 text-sm text-slate-400 border border-dashed border-slate-300 rounded-xl bg-white">No listings ${cat ? "in this category " : ""}yet. <a href="/owner/" class="text-[#003366] font-semibold hover:underline">List your unit</a></div>`;
+        return;
+      }
+      grid.innerHTML = rows.map((r) => `
+        <a href="/rentals/${encodeURIComponent(r.slug)}/" class="group bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="relative h-48 bg-slate-200 overflow-hidden">
+            <img src="${esc(r.photos[0] || "")}" alt="${esc(r.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${r.available ? "" : "grayscale"}" />
+            <span class="absolute top-2.5 left-2.5 bg-[#003366]/85 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded">${CAT[r.category] || ""}</span>
+            ${r.available ? "" : `<span class="absolute top-2.5 right-2.5 bg-red-600 text-white text-[10px] font-bold uppercase px-2 py-1 rounded">Fully booked</span>`}
+            ${r.photos.length > 1 ? `<span class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded"><i class="fa-regular fa-images"></i> ${r.photos.length}</span>` : ""}
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <h3 class="font-bold text-[#003366] leading-snug line-clamp-2">${esc(r.title)}</h3>
+            ${r.building ? `<p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-building text-[#f1c40f] mr-1"></i>${esc(r.building)}</p>` : ""}
+            <p class="text-xs text-slate-500 mt-2 line-clamp-2">${esc(r.description)}</p>
+            <div class="mt-auto pt-3 flex items-end justify-between gap-2">
+              <div><span class="text-lg font-bold text-[#003366]">${peso(r.price)}</span><span class="text-xs text-slate-500"> / ${UNIT[r.price_unit] || ""}</span></div>
+              <span class="text-xs font-semibold text-[#003366] group-hover:underline whitespace-nowrap">View <i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+            </div>
+          </div>
+        </a>`).join("");
+    }
+
+    document.getElementById("cat-chips").addEventListener("click", (e) => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      cat = b.dataset.cat;
+      const u = new URL(location.href); cat ? u.searchParams.set("category", cat) : u.searchParams.delete("category"); history.replaceState(null, "", u);
+      render();
+    });
+    document.getElementById("only-available").addEventListener("change", render);
+    document.getElementById("sort").addEventListener("change", render);
+
+    const { data, error } = await sb.from("rental_listings")
+      .select("slug,category,title,building,price,price_unit,description,photos,available,approved_at")
+      .order("approved_at", { ascending: false }).limit(300);
+    if (error) document.getElementById("grid").innerHTML = `<p class="col-span-full text-center text-sm text-red-500 py-16">Could not load listings. Please refresh.</p>`;
+    else { all = data; render(); }
+  </script>
+</body>
+</html>
