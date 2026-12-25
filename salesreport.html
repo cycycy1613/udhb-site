@@ -255,7 +255,7 @@
                 </div>
             </div>
             <div class="header-actions">
-                <button class="icon-btn member-only" title="Encode New Sale" onclick="renderSlotPickers(); openModal('encodeModal')"><i class="fas fa-plus"></i></button>
+                <button class="icon-btn member-only" title="Encode New Sale" onclick="renderSlotPickers(); switchEncodeTab('new'); openModal('encodeModal')"><i class="fas fa-plus"></i></button>
                 <button class="icon-btn member-only" title="Reports" onclick="openModal('reportsModal'); renderTable();"><i class="fas fa-file-invoice"></i></button>
                 <button class="icon-btn admin-only login-btn outline" title="Account approvals" onclick="openAccounts()"><i class="fas fa-user-check"></i><span class="badge-count" id="pendingBadge" style="display:none;"></span></button>
                 <button class="icon-btn login-btn" id="loginBtn" title="Login" onclick="openAuth('login')"><i class="fas fa-right-to-bracket"></i><span>Login</span></button>
@@ -426,10 +426,55 @@
     <div class="modal" id="encodeModal">
         <div class="modal-content" style="max-width: 480px;">
             <div class="modal-header">
-                <h2 style="color:var(--accent-gold); font-size: 18px;">Encode New Sales</h2>
+                <h2 id="encodeTitle" style="color:var(--accent-gold); font-size: 18px;">Encode New Sales</h2>
                 <button onclick="closeModal('encodeModal')" style="background:none; border:none; font-size:28px; cursor:pointer; color:var(--dashboard-text-muted);">&times;</button>
             </div>
             <div class="modal-body">
+                <div class="auth-tabs admin-only" id="encodeTabs">
+                    <button class="auth-tab active" data-pane="new" onclick="switchEncodeTab('new')"><i class="fas fa-plus"></i> New Sale</button>
+                    <button class="auth-tab" data-pane="cancel" onclick="switchEncodeTab('cancel')"><i class="fas fa-ban"></i> Cancellation</button>
+                </div>
+
+                <div id="cancelPane" style="display:none;">
+                    <div class="form-group">
+                        <label class="form-label">Encoded sale</label>
+                        <input type="text" id="cxSearch" class="form-input" placeholder="Search realty, seller, buyer or date…" oninput="renderCancelList()" style="margin-bottom:8px;">
+                        <select id="cxSale" class="form-input" onchange="pickCancelSale()"></select>
+                    </div>
+                    <div id="cxDetails"></div>
+                    <div id="cxPickers" style="display:none;">
+                        <div class="slot-box">
+                            <label class="form-label">Unit to cancel</label>
+                            <div class="slot-pick">
+                                <select id="cxUnit" class="form-input"></select>
+                                <button type="button" class="slot-add" onclick="addCancelSlot('unit')">Add</button>
+                            </div>
+                            <div id="cxChipsUnit" class="slot-chips"></div>
+                        </div>
+                        <div class="slot-box">
+                            <label class="form-label">Parking to cancel</label>
+                            <div class="slot-pick">
+                                <select id="cxParking" class="form-input"></select>
+                                <button type="button" class="slot-add" onclick="addCancelSlot('parking')">Add</button>
+                            </div>
+                            <div id="cxChipsParking" class="slot-chips"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Reason (optional)</label>
+                            <input type="text" id="cxReason" class="form-input" maxlength="200" placeholder="e.g. buyer backed out">
+                        </div>
+                        <p style="font-size:13px; color:var(--dashboard-text-muted); margin-bottom:12px;">The sale will be removed from the reports. The selected unit and parking slots will become <b style="color:#047857;">Re-open</b>. A copy is kept in the archive below.</p>
+                        <div style="display:flex; justify-content:flex-end;">
+                            <button class="icon-btn" style="width:auto; padding:0 22px; font-weight:600; background:#ef4444;" onclick="cancelSale()"><i class="fas fa-ban" style="margin-right:8px;"></i>Cancel Sale</button>
+                        </div>
+                    </div>
+                    <details style="margin-top:18px; border-top:1px solid var(--dashboard-card-border); padding-top:12px;">
+                        <summary style="cursor:pointer; font-weight:600; font-size:14px;">Cancelled sales archive (<span id="cxArchiveCount">0</span>)</summary>
+                        <div id="cxArchive" style="margin-top:10px;"></div>
+                    </details>
+                </div>
+
+                <div id="newSalePane">
                 <div class="form-group">
                     <label class="form-label">Realty Name</label>
                     <input type="text" id="inpRealty" class="form-input" list="dlRealty">
@@ -484,6 +529,7 @@
                 </div>
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
                     <button class="icon-btn" style="width:auto; padding:0 25px; font-weight: 600;" onclick="saveNewSale()">Submit Entry</button>
+                </div>
                 </div>
             </div>
         </div>
@@ -634,6 +680,8 @@
             if (!isAdmin() && document.getElementById('accountsModal').style.display === 'flex') closeModal('accountsModal');
             subscribeData();
             watchMembers();
+            watchCancelled();
+            if (!isAdmin() && document.getElementById('cancelPane').style.display === 'block') switchEncodeTab('new');
         }
 
         // Members and the admin read the full data. Visitors read only the public copy
@@ -655,6 +703,7 @@
                 updateDatalists();
                 refreshUI();
                 if (document.getElementById('reportsModal').style.display === 'flex') renderTable();
+                if (cancelPaneOpen()) renderCancelPane();
                 syncPublicSales();
             }, e => console.warn('sales read failed', e));
             dataRefs.push(salesRef);
@@ -665,6 +714,7 @@
                     updateInventoryDisplay();
                     renderSlotPickers();
                     if (document.getElementById('inventoryModal').style.display === 'flex') renderInvGrid();
+                    if (cancelPaneOpen()) renderCancelDetails();
                 }, e => console.warn('inventory read failed', e));
                 dataRefs.push(invRef);
             }
@@ -690,9 +740,11 @@
             try {
                 const pub = (await db.ref('publicSales').once('value')).val() || {};
                 const updates = {};
+                // Compare with sorted keys: Firebase returns fields in a different order than publicCopy builds them.
+                const same = (a, b) => !!b && JSON.stringify(a, Object.keys(a).sort()) === JSON.stringify(b, Object.keys(b).sort());
                 allSales.forEach(s => {
                     const want = publicCopy(s);
-                    if (JSON.stringify(want) !== JSON.stringify(pub[s.id] || null)) updates['publicSales/' + s.id] = want;
+                    if (!same(want, pub[s.id])) updates['publicSales/' + s.id] = want;
                 });
                 const ids = new Set(allSales.map(s => s.id));
                 Object.keys(pub).forEach(k => { if (!ids.has(k)) updates['publicSales/' + k] = null; });
@@ -820,6 +872,18 @@
                 badge.style.display = pending ? 'inline-block' : 'none';
                 if (document.getElementById('accountsModal').style.display === 'flex') renderAccounts();
             }, e => console.warn('members read failed', e));
+        }
+
+        let cancelledRef = null;
+        function watchCancelled() {
+            if (cancelledRef) { cancelledRef.off(); cancelledRef = null; }
+            cancelledData = {};
+            if (!isAdmin()) return;
+            cancelledRef = db.ref('cancelledSales');
+            cancelledRef.on('value', snap => {
+                cancelledData = snap.val() || {};
+                if (cancelPaneOpen()) renderCancelArchive();
+            }, e => console.warn('cancelledSales read failed', e));
         }
 
         function openAccounts() { renderAccounts(); openModal('accountsModal'); }
@@ -1291,6 +1355,174 @@
         async function setSlotStatus(id, next) {
             if(!SLOT_STATUS[next]) return false;
             return dbWrite(() => db.ref(`inventory/${id}`).set(next));
+        }
+
+        // ---- Cancellation (admin only) ----
+        // Cancelling removes the sale from sales + publicSales, keeps a copy in cancelledSales,
+        // and turns the selected unit / parking slots into Re-open.
+        let cxSaleId = '';
+        let cxPicked = { unit: [], parking: [] };
+        let cancelledData = {};
+
+        function switchEncodeTab(pane) {
+            if (pane === 'cancel' && !isAdmin()) pane = 'new';
+            document.querySelectorAll('#encodeTabs .auth-tab').forEach(b => b.classList.toggle('active', b.dataset.pane === pane));
+            document.getElementById('newSalePane').style.display = pane === 'new' ? 'block' : 'none';
+            document.getElementById('cancelPane').style.display = pane === 'cancel' ? 'block' : 'none';
+            document.getElementById('encodeTitle').textContent = pane === 'new' ? 'Encode New Sales' : 'Cancel a Sale';
+            if (pane === 'cancel') renderCancelPane();
+        }
+
+        const cancelPaneOpen = () => document.getElementById('encodeModal').style.display === 'flex' && document.getElementById('cancelPane').style.display === 'block';
+
+        function peso2(v) { return '₱' + (parseFloat(v) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+        function saleLine(s) {
+            return `${s.dateEntry} · ${s.realtyName || ''} · ${s.sellerName || '—'}${s.buyerName ? ' · ' + s.buyerName : ''} · ${parseInt(s.totalUnits) || 0}U/${parseInt(s.totalParking) || 0}P · ${peso2(s.totalAmount)}`;
+        }
+
+        function renderCancelPane() {
+            if (cxSaleId && !allSales.some(s => s.id === cxSaleId)) { cxSaleId = ''; cxPicked = { unit: [], parking: [] }; }
+            renderCancelList();
+            renderCancelDetails();
+            renderCancelArchive();
+        }
+
+        function renderCancelList() {
+            const q = document.getElementById('cxSearch').value.trim().toLowerCase();
+            const hay = s => [saleLine(s), s.unitManagerName, s.coordinatorName].join(' ').toLowerCase();
+            const list = [...allSales].sort((a, b) => (b.dateEntry || '').localeCompare(a.dateEntry || ''))
+                .filter(s => !q || s.id === cxSaleId || hay(s).includes(q));
+            const sel = document.getElementById('cxSale');
+            sel.innerHTML = `<option value="">— Select an encoded sale (${list.length}) —</option>` +
+                list.map(s => `<option value="${esc(s.id)}">${esc(saleLine(s))}</option>`).join('');
+            sel.value = cxSaleId;
+        }
+
+        function pickCancelSale() {
+            cxSaleId = document.getElementById('cxSale').value;
+            const s = allSales.find(x => x.id === cxSaleId);
+            // New-form sales know their codes: pre-select the ones that are still reserved.
+            cxPicked = {
+                unit: s ? (s.unitCodes || []).filter(c => inventoryData[c] === 'Taken') : [],
+                parking: s ? (s.parkingCodes || []).filter(c => inventoryData[c] === 'Taken') : []
+            };
+            renderCancelDetails();
+        }
+
+        function renderCancelDetails() {
+            const s = allSales.find(x => x.id === cxSaleId);
+            document.getElementById('cxPickers').style.display = s ? 'block' : 'none';
+            if (!s) { document.getElementById('cxDetails').innerHTML = ''; return; }
+            const row = (k, v) => `<div style="display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px dashed var(--dashboard-card-border);"><span style="color:var(--dashboard-text-muted);">${k}</span><b style="text-align:right;">${esc(v || '—')}</b></div>`;
+            const codes = [...(s.unitCodes || []), ...(s.parkingCodes || [])];
+            document.getElementById('cxDetails').innerHTML = `<div class="slot-box" style="font-size:14px;">` +
+                row('Date of Sale', s.dateEntry) + row('Realty', s.realtyName) + row('Unit Manager', s.unitManagerName) +
+                row('Seller', s.sellerName) + row('Coordinator', s.coordinatorName) + row("Buyer's Name", s.buyerName) +
+                row('Units / Parking', `${parseInt(s.totalUnits) || 0} unit(s) / ${parseInt(s.totalParking) || 0} parking`) +
+                row('Total Amount', peso2(s.totalAmount)) +
+                (codes.length ? row('Encoded slots', codes.join(', ')) : `<p style="font-size:12px; color:#b45309; margin-top:6px;">This sale was encoded without unit/parking codes. Pick its slots below from the reserved (Taken) list.</p>`) +
+                `</div>`;
+            renderCancelPickers();
+        }
+
+        function takenSlots(kind) {
+            const groups = [];
+            for (const b of ['U', 'T']) {
+                if (kind === 'unit') {
+                    const list = [];
+                    for (let fl = 2; fl <= 6; fl++) for (let u = 1; u <= 57; u++) list.push(`B0${b}0${fl}${String(u).padStart(3, '0')}`);
+                    groups.push({ label: `Building ${b} - Units`, list });
+                } else {
+                    const p1 = [], p2 = [];
+                    for (let i = 1; i <= 112; i++) p1.push(`PS0${b}${String(i).padStart(3, '0')}`);
+                    for (let i = 1; i <= 87; i++) p2.push(`MP0${b}${String(i).padStart(3, '0')}`);
+                    groups.push({ label: `Building ${b} - Parking 1`, list: p1 }, { label: `Building ${b} - Parking 2`, list: p2 });
+                }
+            }
+            return groups.map(g => ({ label: g.label, list: g.list.filter(c => inventoryData[c] === 'Taken' && !cxPicked[kind].includes(c)) }));
+        }
+
+        function renderCancelPickers() {
+            for (const kind of ['unit', 'parking']) {
+                const sel = document.getElementById(kind === 'unit' ? 'cxUnit' : 'cxParking');
+                const groups = takenSlots(kind);
+                const count = groups.reduce((n, g) => n + g.list.length, 0);
+                sel.innerHTML = `<option value="">— Select reserved ${kind} (${count}) —</option>` + groups.filter(g => g.list.length).map(g =>
+                    `<optgroup label="${esc(g.label)}">${g.list.map(c => `<option value="${c}">${esc(slotLabel(c))}</option>`).join('')}</optgroup>`).join('');
+                document.getElementById(kind === 'unit' ? 'cxChipsUnit' : 'cxChipsParking').innerHTML = cxPicked[kind].map(c =>
+                    `<span class="slot-chip" style="background:rgba(5,150,105,0.12); color:#047857;">${esc(c)}<button type="button" title="Remove" onclick="removeCancelSlot('${kind}','${c}')">&times;</button></span>`).join('');
+            }
+        }
+
+        function addCancelSlot(kind) {
+            const sel = document.getElementById(kind === 'unit' ? 'cxUnit' : 'cxParking');
+            if (!sel.value) return;
+            cxPicked[kind].push(sel.value);
+            renderCancelPickers();
+        }
+
+        function removeCancelSlot(kind, code) {
+            cxPicked[kind] = cxPicked[kind].filter(c => c !== code);
+            renderCancelPickers();
+        }
+
+        async function cancelSale() {
+            if (!(await requireAdmin())) return;
+            const s = allSales.find(x => x.id === cxSaleId);
+            if (!s) return Swal.fire('Select a sale first', '', 'info');
+            const codes = [...cxPicked.unit, ...cxPicked.parking];
+            const wantU = parseInt(s.totalUnits) || 0, wantP = parseInt(s.totalParking) || 0;
+            const warn = (cxPicked.unit.length !== wantU || cxPicked.parking.length !== wantP)
+                ? `<p style="color:#b45309; margin-top:10px;">Note: this sale has ${wantU} unit(s) and ${wantP} parking, but you selected ${cxPicked.unit.length} unit(s) and ${cxPicked.parking.length} parking.</p>` : '';
+            const ok = await Swal.fire({
+                title: 'Cancel this sale?',
+                html: `<p style="font-size:14px;">${esc(saleLine(s))}</p><p style="margin-top:10px;">Will become <b style="color:#047857;">Re-open</b>: <b>${codes.length ? esc(codes.join(', ')) : 'none'}</b></p>${warn}`,
+                icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'Yes, cancel the sale', cancelButtonText: 'Back'
+            });
+            if (!ok.isConfirmed) return;
+            const notTaken = [];
+            for (const c of codes) if ((await db.ref('inventory/' + c).once('value')).val() !== 'Taken') notTaken.push(c);
+            if (notTaken.length) return Swal.fire('Not reserved', `${notTaken.join(', ')} is not reserved (Taken) anymore. Remove it and try again.`, 'error');
+            const { id, ...rec } = s;
+            const archive = { ...rec, cancelledAt: Date.now(), cancelledBy: auth.currentUser.email,
+                cancelledUnitCodes: [...cxPicked.unit], cancelledParkingCodes: [...cxPicked.parking],
+                cancelReason: document.getElementById('cxReason').value.trim() };
+            const updates = { [`sales/${id}`]: null, [`publicSales/${id}`]: null, [`cancelledSales/${id}`]: archive };
+            codes.forEach(c => updates[`inventory/${c}`] = 'Reopen');
+            if (await dbWrite(() => db.ref().update(updates))) {
+                cxSaleId = ''; cxPicked = { unit: [], parking: [] };
+                document.getElementById('cxReason').value = '';
+                renderCancelPane();
+                Swal.fire('Sale cancelled', codes.length ? `${codes.join(', ')} ${codes.length === 1 ? 'is' : 'are'} now Re-open.` : 'The sale was removed.', 'success');
+            }
+        }
+
+        function renderCancelArchive() {
+            const list = Object.entries(cancelledData).map(([id, c]) => ({ id, ...c })).sort((a, b) => (b.cancelledAt || 0) - (a.cancelledAt || 0));
+            document.getElementById('cxArchiveCount').textContent = list.length;
+            document.getElementById('cxArchive').innerHTML = list.length ? list.map(c => {
+                const codes = [...(c.cancelledUnitCodes || []), ...(c.cancelledParkingCodes || [])];
+                return `<div class="acct-item"><div class="who"><b style="font-size:13px;">${esc(saleLine(c))}</b>
+                    <span>Cancelled ${new Date(c.cancelledAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} by ${esc(c.cancelledBy)}${codes.length ? ' · Re-opened: ' + esc(codes.join(', ')) : ''}${c.cancelReason ? ' · Reason: ' + esc(c.cancelReason) : ''}</span></div>
+                    <div class="acct-actions"><button class="acct-btn" onclick="restoreSale('${esc(c.id)}')"><i class="fas fa-rotate-left"></i> Restore</button></div></div>`;
+            }).join('') : '<div class="acct-empty">No cancelled sales.</div>';
+        }
+
+        async function restoreSale(id) {
+            if (!(await requireAdmin())) return;
+            const c = cancelledData[id];
+            if (!c) return;
+            const codes = [...(c.cancelledUnitCodes || []), ...(c.cancelledParkingCodes || [])];
+            const taken = [];
+            for (const x of codes) if ((await db.ref('inventory/' + x).once('value')).val() === 'Taken') taken.push(x);
+            if (taken.length) return Swal.fire('Cannot restore', `${taken.join(', ')} is already reserved again by another sale.`, 'error');
+            const ok = await Swal.fire({ title: 'Restore this sale?', html: `<p style="font-size:14px;">${esc(saleLine(c))}</p><p style="margin-top:10px;">Will become reserved (Taken) again: <b>${codes.length ? esc(codes.join(', ')) : 'none'}</b></p>`, icon: 'question', showCancelButton: true, confirmButtonText: 'Restore', confirmButtonColor: '#d97706' });
+            if (!ok.isConfirmed) return;
+            const { cancelledAt, cancelledBy, cancelledUnitCodes, cancelledParkingCodes, cancelReason, id: _id, ...sale } = c;
+            const updates = { [`sales/${id}`]: sale, [`publicSales/${id}`]: publicCopy(sale), [`cancelledSales/${id}`]: null };
+            codes.forEach(x => updates[`inventory/${x}`] = 'Taken');
+            if (await dbWrite(() => db.ref().update(updates))) Swal.fire('Restored', 'The sale is back in the reports.', 'success');
         }
 
         // ---- Encode New Sales: unit / parking selection ----
