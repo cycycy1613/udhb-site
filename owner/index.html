@@ -14,38 +14,72 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-    .inp { width: 100%; padding: .55rem .75rem; border: 1px solid #cbd5e1; border-radius: .4rem; font-size: .85rem; background: #fff; }
-    .inp:focus { outline: none; box-shadow: 0 0 0 2px #00336633; border-color: #003366; }
+    .inp { width: 100%; padding: .6rem .8rem; border: 1px solid #cbd5e1; border-radius: .75rem; font-size: .85rem; background: #fff; }
+    .inp:focus { outline: none; box-shadow: 0 0 0 3px #00336622; border-color: #003366; }
+    .hero-bg { background: linear-gradient(135deg, #001f3f 0%, #003366 55%, #004080 100%); }
+    .gold-text { background: linear-gradient(90deg, #f1c40f, #f39c12); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .gold-btn { background: linear-gradient(to bottom, #f1c40f, #d4ac0d); color: #003366; }
+    .gold-btn:hover { background: linear-gradient(to bottom, #f5d03a, #f1c40f); }
+    .navy-btn { background: linear-gradient(135deg, #003366, #004080); color: #fff; }
+    .navy-btn:hover { background: linear-gradient(135deg, #002244, #003366); }
+    .blob { position: absolute; border-radius: 9999px; filter: blur(70px); pointer-events: none; }
+    .glass-dark { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .glass-light { background: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.9); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
+    .card { background: #fff; border: 1px solid rgba(226,232,240,.8); border-radius: 1.25rem; box-shadow: 0 18px 40px -26px rgba(0,31,63,.35); }
     .lbl { display: block; font-size: .7rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .3rem; }
-    .cat-opt input:checked + div { border-color: #003366; background: #00336608; box-shadow: 0 0 0 2px #003366; }
-    .tab-on { background: #fff; color: #003366; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .cat-opt div { transition: all .2s; }
+    .cat-opt input:checked + div { border-color: transparent; background: linear-gradient(135deg, #003366, #004080); color: #fff; box-shadow: 0 8px 18px -8px rgba(0,51,102,.6); }
+    .cat-opt input:checked + div i { color: #f1c40f; }
+    .tab { color: rgba(255,255,255,.8); }
+    .tab-on { background: #fff; color: #003366; box-shadow: 0 4px 12px -4px rgba(0,0,0,.25); }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-700 min-h-screen flex flex-col">
-  <header class="bg-[#003366] text-white">
-    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-      <a href="/" class="font-bold text-sm sm:text-base tracking-tight">URBAN DECA HOMES <span class="text-[#f1c40f]">BATANGAS</span></a>
-      <div class="flex items-center gap-3 text-xs">
-        <a href="/rentals/" class="hover:underline">Units for Rent</a>
-        <button id="btn-logout" class="hidden bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-1.5 rounded-md">Log out</button>
+  <section class="hero-bg relative overflow-hidden text-white">
+    <div class="blob w-72 h-72 bg-[#f1c40f]/25 -top-24 -right-16"></div>
+    <div class="blob w-80 h-80 bg-[#3b82f6]/25 -bottom-36 -left-24"></div>
+    <header class="relative z-10 max-w-4xl mx-auto px-4 pt-4">
+      <div class="glass-dark rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <a href="/" class="font-bold text-sm sm:text-base tracking-tight">URBAN DECA HOMES <span class="text-[#f1c40f]">BATANGAS</span></a>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <a href="/rentals/" class="glass-dark hover:bg-white/20 px-3 py-1.5 rounded-full whitespace-nowrap">Units for Rent</a>
+          <button id="btn-logout" class="hidden glass-dark hover:bg-white/20 px-3 py-1.5 rounded-full whitespace-nowrap">Log out</button>
+        </div>
+      </div>
+    </header>
+    <div class="relative z-10 max-w-4xl mx-auto px-4 pt-8 pb-24 sm:pt-10">
+      <div id="hero-login" class="hidden text-center">
+        <span class="glass-dark inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full"><i class="fa-solid fa-key text-[#f1c40f]"></i> For unit owners</span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-3">Owner <span class="gold-text">Portal</span></h1>
+        <p class="text-sm text-white/75 mt-2">List your unit at Urban Deca Homes Batangas for free.</p>
+      </div>
+      <div id="hero-app" class="hidden flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="glass-dark inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full"><i class="fa-solid fa-key text-[#f1c40f]"></i> Owner Portal</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">Hi, <span id="me-name" class="gold-text"></span></h1>
+          <p class="text-xs text-white/70 mt-0.5" id="me-email"></p>
+        </div>
+        <div id="tabs" class="hidden glass-dark p-1 rounded-xl text-xs font-semibold flex gap-1 self-start sm:self-auto">
+          <button data-tab="mine" class="tab tab-on px-3.5 py-2 rounded-lg">My listings</button>
+          <button data-tab="approvals" class="tab px-3.5 py-2 rounded-lg">Approvals <span id="pending-count" class="hidden ml-1 bg-red-600 text-white rounded-full px-1.5"></span></button>
+        </div>
       </div>
     </div>
-  </header>
+  </section>
 
-  <main class="max-w-4xl mx-auto w-full px-4 py-6 flex-1">
+  <main class="relative z-10 max-w-4xl mx-auto w-full px-4 -mt-16 flex-1">
     <!-- Logged out -->
     <section id="view-login" class="hidden">
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-10 text-center max-w-lg mx-auto">
-        <div class="w-14 h-14 rounded-full bg-[#f1c40f]/20 text-[#003366] flex items-center justify-center mx-auto text-2xl"><i class="fa-solid fa-key"></i></div>
-        <h1 class="text-2xl font-bold text-[#003366] mt-4">Owner Portal</h1>
-        <p class="text-sm text-slate-500 mt-2">Own a unit at <b>Urban Deca Homes Batangas</b>? List it as a <b>Staycation</b>, <b>Bed Space</b> or <b>Unit for Rent</b> for free.</p>
-        <ul class="text-left text-sm text-slate-600 mt-5 space-y-2 max-w-xs mx-auto">
-          <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i>Log in with your Google account</li>
-          <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i>Up to 5 listings, 5 photos each</li>
-          <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i>Renters contact you directly</li>
-          <li><i class="fa-solid fa-check text-emerald-600 mr-2"></i>Published after a quick review</li>
+      <div class="glass-light rounded-3xl shadow-xl shadow-[#003366]/10 p-6 sm:p-10 text-center max-w-lg mx-auto">
+        <div class="w-14 h-14 rounded-2xl hero-bg text-[#f1c40f] flex items-center justify-center mx-auto text-2xl shadow-lg shadow-[#003366]/30"><i class="fa-solid fa-house-user"></i></div>
+        <p class="text-sm text-slate-500 mt-4">Own a unit at <b>Urban Deca Homes Batangas</b>? List it as a <b>Staycation</b>, <b>Bed Space</b> or <b>Unit for Rent</b> for free.</p>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left text-xs text-slate-600 mt-5">
+          <li class="flex items-center gap-2.5 bg-white/80 border border-slate-200 rounded-xl px-3 py-2.5"><i class="fa-brands fa-google text-[#d4ac0d] w-4 text-center"></i>Log in with your Google account</li>
+          <li class="flex items-center gap-2.5 bg-white/80 border border-slate-200 rounded-xl px-3 py-2.5"><i class="fa-solid fa-images text-[#d4ac0d] w-4 text-center"></i>Up to 5 listings, 5 photos each</li>
+          <li class="flex items-center gap-2.5 bg-white/80 border border-slate-200 rounded-xl px-3 py-2.5"><i class="fa-solid fa-phone text-[#d4ac0d] w-4 text-center"></i>Renters contact you directly</li>
+          <li class="flex items-center gap-2.5 bg-white/80 border border-slate-200 rounded-xl px-3 py-2.5"><i class="fa-solid fa-circle-check text-[#d4ac0d] w-4 text-center"></i>Published after a quick review</li>
         </ul>
-        <button id="btn-google" class="mt-6 w-full max-w-xs mx-auto flex items-center justify-center gap-2.5 border border-slate-300 hover:bg-slate-50 rounded-md py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
+        <button id="btn-google" class="mt-6 w-full max-w-xs mx-auto flex items-center justify-center gap-2.5 bg-white border border-slate-300 hover:border-[#003366] hover:shadow-md rounded-xl py-3 text-sm font-semibold text-slate-700 shadow-sm transition">
           <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
           Continue with Google
         </button>
@@ -56,50 +90,41 @@
 
     <!-- Logged in -->
     <section id="view-app" class="hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div>
-          <h1 class="text-xl font-bold text-[#003366]">Hi, <span id="me-name"></span></h1>
-          <p class="text-xs text-slate-500" id="me-email"></p>
-        </div>
-        <div id="tabs" class="hidden bg-slate-200 p-1 rounded-lg text-xs font-semibold flex gap-1 self-start">
-          <button data-tab="mine" class="tab tab-on px-3 py-1.5 rounded-md">My listings</button>
-          <button data-tab="approvals" class="tab px-3 py-1.5 rounded-md">Approvals <span id="pending-count" class="hidden ml-1 bg-red-600 text-white rounded-full px-1.5"></span></button>
-        </div>
-      </div>
 
       <!-- My listings -->
       <div id="tab-mine">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-bold text-slate-800">My listings <span id="mine-count" class="text-slate-400 font-normal text-sm"></span></h2>
-          <button id="btn-new" class="bg-[#003366] hover:bg-[#002244] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow"><i class="fa-solid fa-plus mr-1"></i> Add listing</button>
+        <div class="glass-light rounded-2xl shadow-xl shadow-[#003366]/10 px-4 py-3 flex items-center justify-between mb-4">
+          <h2 class="font-bold text-[#003366]">My listings <span id="mine-count" class="text-slate-400 font-normal text-sm"></span></h2>
+          <button id="btn-new" class="gold-btn text-xs font-bold px-4 py-2.5 rounded-xl shadow-md"><i class="fa-solid fa-plus mr-1"></i> Add listing</button>
         </div>
         <div id="mine-list" class="space-y-3"></div>
       </div>
 
       <!-- Approvals (admin) -->
       <div id="tab-approvals" class="hidden space-y-8">
-        <div><h2 class="font-bold text-slate-800 mb-3">Waiting for approval</h2><div id="pending-list" class="space-y-4"></div></div>
-        <div><h2 class="font-bold text-slate-800 mb-3">Reports from visitors</h2><div id="reports-list" class="space-y-2"></div></div>
-        <div><h2 class="font-bold text-slate-800 mb-3">Live listings</h2><div id="live-list" class="space-y-2"></div></div>
+        <div><h2 class="glass-light rounded-2xl shadow-xl shadow-[#003366]/10 px-4 py-3 font-bold text-[#003366] mb-4">Waiting for approval</h2><div id="pending-list" class="space-y-4"></div></div>
+        <div><h2 class="font-bold text-[#003366] mb-3"><span class="inline-block w-3.5 h-[3px] rounded bg-gradient-to-r from-[#f1c40f] to-[#f39c12] align-middle mr-2"></span>Reports from visitors</h2><div id="reports-list" class="space-y-2"></div></div>
+        <div><h2 class="font-bold text-[#003366] mb-3"><span class="inline-block w-3.5 h-[3px] rounded bg-gradient-to-r from-[#f1c40f] to-[#f39c12] align-middle mr-2"></span>Live listings</h2><div id="live-list" class="space-y-2"></div></div>
       </div>
     </section>
   </main>
 
   <!-- Listing form -->
   <div id="form-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-    <form id="listing-form" class="bg-white w-full sm:max-w-2xl sm:rounded-xl shadow-2xl min-h-screen sm:min-h-0 sm:max-h-[92vh] flex flex-col">
-      <div class="flex items-center justify-between px-5 py-4 border-b sticky top-0 bg-white sm:rounded-t-xl z-10">
-        <h3 id="form-title" class="font-bold text-[#003366]">Add listing</h3>
-        <button type="button" data-close class="text-slate-400 hover:text-slate-700 text-lg p-1"><i class="fa-solid fa-xmark"></i></button>
+    <form id="listing-form" class="bg-white w-full sm:max-w-2xl sm:rounded-3xl shadow-2xl min-h-screen sm:min-h-0 sm:max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="hero-bg relative overflow-hidden flex items-center justify-between px-5 py-4 sticky top-0 z-10 text-white">
+        <div class="blob w-40 h-40 bg-[#f1c40f]/25 -top-16 -right-6"></div>
+        <h3 id="form-title" class="relative font-bold">Add listing</h3>
+        <button type="button" data-close class="relative glass-dark w-8 h-8 rounded-full hover:bg-white/20 text-sm"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="px-5 py-4 space-y-5 overflow-y-auto flex-1">
-        <p id="form-note" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-md p-2.5"></p>
+        <p id="form-note" class="hidden text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3"></p>
         <div>
           <span class="lbl">Category</span>
           <div class="grid grid-cols-3 gap-2" id="cat-options">
-            <label class="cat-opt cursor-pointer"><input type="radio" name="category" value="staycation" class="sr-only" required /><div class="border border-slate-300 rounded-lg p-2.5 text-center"><i class="fa-solid fa-umbrella-beach text-[#003366]"></i><div class="text-xs font-semibold mt-1">Staycation</div></div></label>
-            <label class="cat-opt cursor-pointer"><input type="radio" name="category" value="bed_space" class="sr-only" /><div class="border border-slate-300 rounded-lg p-2.5 text-center"><i class="fa-solid fa-bed text-[#003366]"></i><div class="text-xs font-semibold mt-1">Bed Space</div></div></label>
-            <label class="cat-opt cursor-pointer"><input type="radio" name="category" value="unit_for_rent" class="sr-only" /><div class="border border-slate-300 rounded-lg p-2.5 text-center"><i class="fa-solid fa-house text-[#003366]"></i><div class="text-xs font-semibold mt-1">Unit for Rent</div></div></label>
+            <label class="cat-opt cursor-pointer"><input type="radio" name="category" value="staycation" class="sr-only" required /><div class="border border-slate-300 rounded-xl p-3 text-center"><i class="fa-solid fa-moon text-[#003366]"></i><div class="text-xs font-semibold mt-1">Staycation</div></div></label>
+            <label class="cat-opt cursor-pointer"><input type="radio" name="category" value="bed_space" class="sr-only" /><div class="border border-slate-300 rounded-xl p-3 text-center"><i class="fa-solid fa-bed text-[#003366]"></i><div class="text-xs font-semibold mt-1">Bed Space</div></div></label>
+            <label class="cat-opt cursor-pointer"><input type="radio" name="category" value="unit_for_rent" class="sr-only" /><div class="border border-slate-300 rounded-xl p-3 text-center"><i class="fa-solid fa-building text-[#003366]"></i><div class="text-xs font-semibold mt-1">Unit for Rent</div></div></label>
           </div>
         </div>
         <div><label class="lbl" for="f-title">Listing title / unit name</label><input id="f-title" class="inp" maxlength="90" required placeholder="e.g. Cozy Studio Staycation with Netflix" /></div>
@@ -115,7 +140,7 @@
         <div>
           <span class="lbl">Photos (up to 5, first photo is the cover)</span>
           <div id="photo-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
-          <label id="photo-add" class="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-[#003366] border border-dashed border-[#003366]/50 rounded-md px-3 py-2 cursor-pointer hover:bg-[#003366]/5">
+          <label id="photo-add" class="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-[#003366] border border-dashed border-[#003366]/50 rounded-xl px-3.5 py-2.5 cursor-pointer hover:bg-[#003366]/5">
             <i class="fa-solid fa-camera"></i> Add photos <input id="f-photos" type="file" accept="image/*" multiple class="hidden" />
           </label>
           <p id="photo-status" class="text-[11px] text-slate-400 mt-1">Photos are resized automatically.</p>
@@ -138,20 +163,20 @@
             <p class="text-[11px] text-slate-400">At least one contact is required. Renters will contact you directly.</p>
           </div>
         </div>
-        <label class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md p-3">
+        <label class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">
           <input id="f-terms" type="checkbox" required class="mt-0.5 accent-[#003366]" />
           <span>I am the owner of this unit at Urban Deca Homes Batangas, or I am allowed by the owner to rent it out. The details and photos are true. I agree that my name and the contact details above are shown publicly, that listings are reviewed before publishing and may be hidden or removed, and that this website does not handle bookings or payments between me and renters. I agree to the <a href="/terms/" target="_blank" class="underline">Terms of Use</a> and <a href="/privacy/" target="_blank" class="underline">Privacy Policy</a>.</span>
         </label>
         <p id="form-error" class="hidden text-xs text-red-600"></p>
       </div>
-      <div class="px-5 py-4 border-t flex gap-2.5 sticky bottom-0 bg-white sm:rounded-b-xl">
-        <button type="button" data-close class="w-1/3 py-2.5 rounded-md border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-50">Cancel</button>
-        <button type="submit" id="btn-submit" class="flex-1 py-2.5 rounded-md bg-[#003366] hover:bg-[#002244] text-white text-sm font-semibold shadow disabled:opacity-60">Submit for approval</button>
+      <div class="px-5 py-4 border-t flex gap-2.5 sticky bottom-0 bg-white">
+        <button type="button" data-close class="w-1/3 py-3 rounded-xl border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-50">Cancel</button>
+        <button type="submit" id="btn-submit" class="flex-1 py-3 rounded-xl gold-btn text-sm font-bold shadow-md disabled:opacity-60">Submit for approval</button>
       </div>
     </form>
   </div>
 
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg z-[60]"></div>
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#001f3f]/90 backdrop-blur-md border border-white/10 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg z-[60]"></div>
 
   <footer class="text-center text-xs text-slate-400 py-6">&copy; Urban Deca Homes Batangas &middot; <a href="/" class="hover:underline">urbandecahomesbatangas.com</a></footer>
 
@@ -187,6 +212,8 @@
       $("btn-logout").classList.toggle("hidden", !user);
       $("view-login").classList.toggle("hidden", !!user);
       $("view-app").classList.toggle("hidden", !user);
+      $("hero-login").classList.toggle("hidden", !!user);
+      $("hero-app").classList.toggle("hidden", !user);
       if (!user) return;
       const meta = user.user_metadata || {};
       $("me-name").textContent = (meta.full_name || meta.name || (user.email || "").split("@")[0] || "").split(" ")[0] || "there";
@@ -219,21 +246,21 @@
       $("btn-new").classList.toggle("opacity-50", mine.length >= MAX_LISTINGS);
       const list = $("mine-list");
       if (!mine.length) {
-        list.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-sm text-slate-500">You have no listings yet.<br><button class="mt-3 text-[#003366] font-semibold hover:underline" onclick="document.getElementById('btn-new').click()">Add your first listing</button></div>`;
+        list.innerHTML = `<div class="card border-dashed p-8 text-center text-sm text-slate-500"><div class="w-14 h-14 mx-auto mb-3 rounded-2xl hero-bg flex items-center justify-center"><i class="fa-solid fa-house text-[#f1c40f] text-xl"></i></div>You have no listings yet.<br><button class="mt-3 text-[#003366] font-semibold hover:underline" onclick="document.getElementById('btn-new').click()">Add your first listing</button></div>`;
         return;
       }
       list.innerHTML = mine.map((s) => {
         const live = liveById[s.id];
         const badge = s.status === "approved" ? `<span class="bg-emerald-100 text-emerald-700">Approved</span>`
           : s.status === "rejected" ? `<span class="bg-red-100 text-red-700">Not approved</span>` : `<span class="bg-amber-100 text-amber-700">Waiting for approval</span>`;
-        return `<div class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex gap-3">
-          <img src="${esc(s.photos[0])}" class="w-24 h-20 sm:w-32 sm:h-24 object-cover rounded-lg bg-slate-200 flex-shrink-0" alt="" />
+        return `<div class="card p-3 sm:p-4 flex gap-3">
+          <img src="${esc(s.photos[0])}" class="w-24 h-20 sm:w-32 sm:h-24 object-cover rounded-xl bg-slate-200 flex-shrink-0" alt="" />
           <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase [&>span]:px-1.5 [&>span]:py-0.5 [&>span]:rounded">${badge}
-              ${live ? (live.hidden ? `<span class="bg-slate-200 text-slate-600">Hidden by admin</span>` : `<span class="bg-[#003366] text-white">Live</span>`) : ""}
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase [&>span]:px-2 [&>span]:py-0.5 [&>span]:rounded-full">${badge}
+              ${live ? (live.hidden ? `<span class="bg-slate-200 text-slate-600">Hidden by admin</span>` : `<span class="hero-bg text-white"><i class="fa-solid fa-circle text-[6px] text-emerald-400 align-middle mr-1"></i>Live</span>`) : ""}
               <span class="bg-slate-100 text-slate-500">${CAT[s.category]}</span></div>
-            <h3 class="font-semibold text-slate-800 mt-1 truncate">${esc(s.title)}</h3>
-            <p class="text-xs text-slate-500">${peso(s.price)} / ${UNIT[s.price_unit]}</p>
+            <h3 class="font-bold text-[#003366] mt-1 truncate">${esc(s.title)}</h3>
+            <p class="text-xs text-slate-500"><b class="text-slate-700">${peso(s.price)}</b> / ${UNIT[s.price_unit]}</p>
             ${s.status === "rejected" && s.reject_reason ? `<p class="text-xs text-red-600 mt-1"><b>Reason:</b> ${esc(s.reject_reason)}</p>` : ""}
             ${s.status === "pending" && live ? `<p class="text-[11px] text-slate-500 mt-1">Your changes are waiting for approval. The current version stays live until then.</p>` : ""}
             <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
@@ -416,34 +443,34 @@
       $("pending-list").innerHTML = (pend || []).length ? pend.map((s) => {
         const old = liveMap[s.id];
         const contacts = [s.phone && `📱 ${esc(s.phone)}`, s.whatsapp && `WhatsApp ${esc(s.whatsapp)}`, s.messenger && `Messenger ${esc(s.messenger)}`].filter(Boolean).join(" · ");
-        return `<div class="bg-white border border-slate-200 rounded-xl p-4">
-          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase [&>span]:px-1.5 [&>span]:py-0.5 [&>span]:rounded">
+        return `<div class="card p-4">
+          <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase [&>span]:px-2 [&>span]:py-0.5 [&>span]:rounded-full">
             <span class="${old ? "bg-blue-100 text-blue-700" : "bg-amber-100 text-amber-700"}">${old ? "Edit of a live listing" : "New listing"}</span>
             <span class="bg-slate-100 text-slate-500">${CAT[s.category]}</span>
             <span class="bg-slate-100 text-slate-500 normal-case font-medium">${new Date(s.submitted_at).toLocaleString()}</span></div>
           <h3 class="font-bold text-slate-800 mt-1.5">${esc(s.title)}</h3>
           <p class="text-sm text-[#003366] font-semibold">${peso(s.price)} / ${UNIT[s.price_unit]}${s.building ? ` <span class="text-slate-500 font-normal">· ${esc(s.building)}</span>` : ""}</p>
           ${old && (old.price != s.price || old.title !== s.title) ? `<p class="text-[11px] text-slate-500">Live now: ${esc(old.title)} · ${peso(old.price)} / ${UNIT[old.price_unit]}</p>` : ""}
-          <div class="flex gap-2 mt-2 overflow-x-auto">${s.photos.map((p) => `<a href="${esc(p)}" target="_blank"><img src="${esc(p)}" class="h-24 w-32 object-cover rounded-md bg-slate-200 flex-shrink-0" /></a>`).join("")}</div>
+          <div class="flex gap-2 mt-2 overflow-x-auto">${s.photos.map((p) => `<a href="${esc(p)}" target="_blank"><img src="${esc(p)}" class="h-24 w-32 object-cover rounded-xl bg-slate-200 flex-shrink-0" /></a>`).join("")}</div>
           <p class="text-sm text-slate-600 whitespace-pre-line mt-2">${esc(s.description)}</p>
           ${s.inclusions.length ? `<p class="text-xs text-slate-500 mt-2"><b>Inclusions:</b> ${s.inclusions.map(esc).join(", ")}</p>` : ""}
           <p class="text-xs text-slate-500 mt-1"><b>Unit owner:</b> ${esc(s.owner_name)} · ${contacts}</p>
           <div class="flex flex-wrap gap-2 mt-3">
-            <button data-approve="${s.id}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-md"><i class="fa-solid fa-check mr-1"></i>Approve</button>
+            <button data-approve="${s.id}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-check mr-1"></i>Approve</button>
             <input data-reason="${s.id}" maxlength="300" placeholder="Reason if not approved (shown to owner)" class="inp !w-auto flex-1 min-w-[180px] !py-1.5 !text-xs" />
-            <button data-reject="${s.id}" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-2 rounded-md"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
+            <button data-reject="${s.id}" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
           </div></div>`;
       }).join("") : `<p class="text-sm text-slate-400">Nothing to review.</p>`;
 
       $("reports-list").innerHTML = (reps || []).length ? reps.map((r) => {
         const l = liveMap[r.listing_id];
-        return `<div class="bg-white border border-slate-200 rounded-lg p-3 text-xs flex gap-3 items-start">
+        return `<div class="card !rounded-xl p-3 text-xs flex gap-3 items-start">
           <div class="flex-1"><b>${esc(l ? l.title : "Listing")}</b> ${l ? `<a href="/rentals/${encodeURIComponent(l.slug)}/" target="_blank" class="text-[#003366] hover:underline ml-1">view</a>` : ""}
           <p class="text-slate-600 mt-0.5">${esc(r.reason)}</p><p class="text-slate-400 mt-0.5">${new Date(r.created_at).toLocaleString()}</p></div>
           <button data-delrep="${r.id}" class="text-slate-400 hover:text-red-600 p-1" title="Delete report"><i class="fa-solid fa-trash"></i></button></div>`;
       }).join("") : `<p class="text-sm text-slate-400">No reports.</p>`;
 
-      $("live-list").innerHTML = (live || []).length ? live.map((l) => `<div class="bg-white border border-slate-200 rounded-lg p-3 text-xs flex items-center gap-3">
+      $("live-list").innerHTML = (live || []).length ? live.map((l) => `<div class="card !rounded-xl p-3 text-xs flex items-center gap-3">
           <img src="${esc(l.photos[0])}" class="w-14 h-11 object-cover rounded bg-slate-200" />
           <div class="flex-1 min-w-0"><b class="block truncate text-slate-800">${esc(l.title)}</b><span class="text-slate-500">${CAT[l.category]} · ${peso(l.price)} / ${UNIT[l.price_unit]} · ${esc(l.owner_name)}${l.available ? "" : " · <b class='text-red-600'>Fully booked</b>"}</span></div>
           <a href="/rentals/${encodeURIComponent(l.slug)}/" target="_blank" class="px-2 py-1.5 rounded border border-slate-300 hover:bg-slate-50">View</a>
