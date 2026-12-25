@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page not found | Urban Deca Homes Batangas</title>
+  <meta name="robots" content="noindex" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }</style>
+</head>
+<body class="bg-slate-100 text-slate-700 min-h-screen flex flex-col">
+  <header class="bg-[#003366] text-white">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <a href="/" class="font-bold text-sm sm:text-base tracking-tight">URBAN DECA HOMES <span class="text-[#f1c40f]">BATANGAS</span></a>
+      <a href="/rentals/" class="text-xs font-semibold hover:underline"><i class="fa-solid fa-house mr-1"></i> Units for Rent</a>
+    </div>
+  </header>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-16">
+    <div id="box" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 max-w-md w-full text-center">
+      <div class="text-slate-300 text-4xl"><i class="fa-solid fa-spinner fa-spin"></i></div>
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-6">© Urban Deca Homes Batangas</footer>
+
+  <script>
+    const box = document.getElementById("box");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const btn = (href, label, icon) =>
+      `<a href="${href}" class="inline-block mt-6 bg-[#003366] hover:bg-[#002244] text-white text-sm font-semibold px-5 py-2.5 rounded-lg"><i class="fa-solid ${icon} mr-1.5"></i>${label}</a>`;
+
+    function show(icon, color, title, text, extra = "") {
+      box.innerHTML = `<div class="${color} text-4xl"><i class="fa-solid ${icon}"></i></div>
+        <h1 class="text-xl font-bold text-slate-800 mt-4">${title}</h1>
+        <p class="text-sm text-slate-500 mt-2">${text}</p>${extra}`;
+    }
+    const notFound = () => show("fa-compass", "text-slate-300", "Page not found",
+      "The page you are looking for does not exist or has been moved.", btn("/", "Go to homepage", "fa-house"));
+
+    // Keep checking until the real page is published, then open it.
+    function waitForPage() {
+      const t = setInterval(async () => {
+        try {
+          const r = await fetch(location.pathname + "?t=" + Date.now(), { cache: "no-store" });
+          if (r.ok) { clearInterval(t); location.reload(); }
+        } catch (e) {}
+      }, 15000);
+    }
+
+    const m = location.pathname.match(/^\/rentals\/([a-z0-9-]+)\/?$/);
+    if (!m) {
+      notFound();
+    } else {
+      const slug = m[1];
+      const KEY = "sb_publishable_QVObAW3x-pk_xC2-gS9jXw_PsN0wMrP";
+      fetch("https://wubcupuuwxuzzxlgwcwl.supabase.co/rest/v1/rental_listings?select=title,price,price_unit&slug=eq." + encodeURIComponent(slug),
+        { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
+        .then((r) => r.json())
+        .then((rows) => {
+          if (Array.isArray(rows) && rows.length) {
+            const l = rows[0];
+            const UNIT = { night: "night", day: "day", month: "month", head_month: "head / month" };
+            const price = "₱" + Number(l.price).toLocaleString("en-PH") + " / " + (UNIT[l.price_unit] || "");
+            document.title = "New listing | Urban Deca Homes Batangas";
+            show("fa-hourglass-half", "text-[#f1c40f]", "New listing",
+              `<b class="text-slate-700">${esc(l.title)}</b> · ${esc(price)}<br><br>
+               This listing was just approved and its page is still being prepared.
+               Please check back in 1–2 minutes. This page will open by itself once it is ready.`,
+              btn("/rentals/", "Browse other rentals", "fa-list"));
+            waitForPage();
+          } else {
+            show("fa-house-circle-xmark", "text-slate-300", "Listing not available",
+              "This listing has been removed or is no longer available.", btn("/rentals/", "Browse other rentals", "fa-list"));
+          }
+        })
+        .catch(notFound);
+    }
+  </script>
+</body>
+</html>
