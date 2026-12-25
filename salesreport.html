@@ -694,7 +694,7 @@
             subscribedAs = want;
             dataRefs.forEach(r => r.off());
             dataRefs = [];
-            allSales = []; inventoryData = {};
+            allSales = []; inventoryData = {}; buyersData = {};
             refreshUI();  // clear what the previous view showed until the new data arrives
             const salesRef = db.ref(want === 'full' ? 'sales' : 'publicSales');
             salesRef.on('value', snap => {
@@ -717,6 +717,12 @@
                     if (cancelPaneOpen()) renderCancelDetails();
                 }, e => console.warn('inventory read failed', e));
                 dataRefs.push(invRef);
+                const buyRef = db.ref('buyers');
+                buyRef.on('value', snap => {
+                    buyersData = snap.val() || {};
+                    if (document.getElementById('inventoryModal').style.display === 'flex') renderInvGrid();
+                }, e => console.warn('buyers read failed', e));
+                dataRefs.push(buyRef);
             }
         }
 
@@ -929,6 +935,7 @@
 
         let allSales = [];
         let inventoryData = {};
+        let buyersData = {};  // inventory code -> buyer's name (members and admin only)
         let chartObj = null;
         let activePeriod = 'monthly';
         let activeBldg = 'U';
@@ -1326,8 +1333,9 @@
                 const div = document.createElement('div');
                 div.className = `inv-slot ${status.toLowerCase()}`;
                 div.textContent = id;
-                if(status === 'Reopen') div.title = 'Re-open';
-                div.onclick = () => { if(isEditMode) pickSlotStatus(id, status); };
+                div.onmouseenter = e => showSlotTip(div, id, status);
+                div.onmouseleave = hideSlotTip;
+                div.onclick = () => { if(isEditMode) { hideSlotTip(); pickSlotStatus(id, status); } else showSlotTip(div, id, status); };
                 container.appendChild(div);
             });
             document.getElementById('invLegend').innerHTML =
@@ -1335,6 +1343,31 @@
                 `<span><i style="background:rgba(5,150,105,0.12); border:1px solid #059669; border-left:4px solid #059669;"></i>Re-open (${counts.Reopen})</span>` +
                 `<span><i style="background:var(--status-taken);"></i>Reserved / Sold (${counts.Taken})</span>`;
         }
+
+        // ---- Buyer's name on hover (tap on phones) ----
+        const PWD_SLOTS = ['PS0U001', 'PS0U039', 'PS0U041', 'PS0U079', 'PS0U112', 'PS0T001', 'PS0T039', 'PS0T041', 'PS0T079', 'PS0T112'];
+        function slotBuyer(id, status) {
+            if(status !== 'Taken') return null;  // only reserved / sold slots show a buyer
+            if(buyersData[id]) return buyersData[id];
+            return PWD_SLOTS.includes(id) ? 'PWD / Emergency slot' : 'No data';
+        }
+
+        function showSlotTip(el, id, status) {
+            const tip = document.getElementById('slotTip');
+            const buyer = slotBuyer(id, status);
+            const color = status === 'Taken' ? '#ef4444' : status === 'Reopen' ? '#059669' : '#6b7280';
+            tip.innerHTML = `<div style="font-weight:700;">${esc(slotLabel(id).replace('  · Re-open', ''))}</div>` +
+                `<div style="color:${color}; font-weight:600;">${esc(SLOT_STATUS[status] || status)}</div>` +
+                (buyer ? `<div style="margin-top:4px;"><span style="opacity:.7;">Buyer:</span> <b>${esc(buyer)}</b></div>` : '');
+            tip.style.display = 'block';
+            const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+            let left = r.left + r.width / 2 - w / 2, top = r.top - h - 8;
+            if(top < 8) top = r.bottom + 8;
+            left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+            tip.style.left = left + 'px'; tip.style.top = top + 'px';
+        }
+        function hideSlotTip() { document.getElementById('slotTip').style.display = 'none'; }
+        document.addEventListener('scroll', hideSlotTip, true);  // hide the tip when the grid scrolls
 
         // Inventory status: Available (gray), Reopen (green, can be sold again), Taken (red = reserved or sold)
         const SLOT_STATUS = { Available: 'Available', Reopen: 'Re-open', Taken: 'Reserved / Sold' };
@@ -1354,7 +1387,9 @@
 
         async function setSlotStatus(id, next) {
             if(!SLOT_STATUS[next]) return false;
-            return dbWrite(() => db.ref(`inventory/${id}`).set(next));
+            const updates = { [`inventory/${id}`]: next };
+            if(next !== 'Taken') updates[`buyers/${id}`] = null;  // Re-open / Available: remove the buyer's name
+            return dbWrite(() => db.ref().update(updates));
         }
 
         // ---- Cancellation (admin only) ----
@@ -1487,9 +1522,10 @@
             const { id, ...rec } = s;
             const archive = { ...rec, cancelledAt: Date.now(), cancelledBy: auth.currentUser.email,
                 cancelledUnitCodes: [...cxPicked.unit], cancelledParkingCodes: [...cxPicked.parking],
-                cancelReason: document.getElementById('cxReason').value.trim() };
+                cancelReason: document.getElementById('cxReason').value.trim(),
+                cancelledBuyers: Object.fromEntries(codes.filter(c => buyersData[c]).map(c => [c, buyersData[c]])) };
             const updates = { [`sales/${id}`]: null, [`publicSales/${id}`]: null, [`cancelledSales/${id}`]: archive };
-            codes.forEach(c => updates[`inventory/${c}`] = 'Reopen');
+            codes.forEach(c => { updates[`inventory/${c}`] = 'Reopen'; updates[`buyers/${c}`] = null; });
             if (await dbWrite(() => db.ref().update(updates))) {
                 cxSaleId = ''; cxPicked = { unit: [], parking: [] };
                 document.getElementById('cxReason').value = '';
@@ -1519,9 +1555,10 @@
             if (taken.length) return Swal.fire('Cannot restore', `${taken.join(', ')} is already reserved again by another sale.`, 'error');
             const ok = await Swal.fire({ title: 'Restore this sale?', html: `<p style="font-size:14px;">${esc(saleLine(c))}</p><p style="margin-top:10px;">Will become reserved (Taken) again: <b>${codes.length ? esc(codes.join(', ')) : 'none'}</b></p>`, icon: 'question', showCancelButton: true, confirmButtonText: 'Restore', confirmButtonColor: '#d97706' });
             if (!ok.isConfirmed) return;
-            const { cancelledAt, cancelledBy, cancelledUnitCodes, cancelledParkingCodes, cancelReason, id: _id, ...sale } = c;
+            const { cancelledAt, cancelledBy, cancelledUnitCodes, cancelledParkingCodes, cancelReason, cancelledBuyers, id: _id, ...sale } = c;
             const updates = { [`sales/${id}`]: sale, [`publicSales/${id}`]: publicCopy(sale), [`cancelledSales/${id}`]: null };
             codes.forEach(x => updates[`inventory/${x}`] = 'Taken');
+            Object.entries(cancelledBuyers || {}).forEach(([x, n]) => { if (codes.includes(x)) updates[`buyers/${x}`] = n; });
             if (await dbWrite(() => db.ref().update(updates))) Swal.fire('Restored', 'The sale is back in the reports.', 'success');
         }
 
@@ -1627,6 +1664,7 @@
             const key = db.ref('sales').push().key;
             const updates = { [`sales/${key}`]: sale, [`publicSales/${key}`]: publicCopy(sale) };
             codes.forEach(c => updates[`inventory/${c}`] = 'Taken');
+            if(sale.buyerName) codes.forEach(c => updates[`buyers/${c}`] = sale.buyerName.slice(0, 150));
             if(await dbWrite(() => db.ref().update(updates))) {
                 Swal.fire('Saved!', '', 'success');
                 closeModal('encodeModal');
@@ -1704,6 +1742,7 @@
         function closeModal(id) { 
             document.getElementById(id).style.display = 'none'; 
             document.body.style.overflow = 'auto';
+            hideSlotTip();
             if(id === 'inventoryModal' && isEditMode) { 
                 isEditMode = false;
                 document.getElementById('masterEditBtn').classList.remove('active');
@@ -1719,6 +1758,7 @@
         
         window.onclick = function() { document.querySelectorAll('.action-menu').forEach(m => m.style.display = 'none'); };
     </script>
+    <div id="slotTip" style="display:none; position:fixed; z-index:3000; max-width:260px; padding:8px 12px; border-radius:8px; background:#0f172a; color:#fff; font-size:13px; line-height:1.4; box-shadow:0 6px 18px rgba(0,0,0,0.3); pointer-events:none;"></div>
     <div id="authChip" style="display:none; position:fixed; bottom:12px; right:12px; z-index:2000; align-items:center; gap:10px; padding:8px 14px; border-radius:999px; font-size:13px; background:var(--dashboard-card-bg); color:var(--dashboard-text-main); border:1px solid var(--dashboard-card-border); box-shadow:var(--dashboard-shadow);">
         <i class="fas fa-circle-user" style="font-size:18px; color:var(--accent-gold);"></i>
         <span><b id="authEmail"></b> <small id="authRole" style="color:var(--dashboard-text-muted);"></small></span>
