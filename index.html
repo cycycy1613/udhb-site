@@ -143,7 +143,9 @@
     /* ===== POPUP ANIMATIONS ===== */
     @keyframes popupScaleIn { 0%{opacity:0;transform:scale(.85) translateY(20px)} 100%{opacity:1;transform:scale(1) translateY(0)} }
     @keyframes popupScaleOut { 0%{opacity:1;transform:scale(1) translateY(0)} 100%{opacity:0;transform:scale(.85) translateY(20px)} }
-    .popup-animate-in { animation:popupScaleIn .4s cubic-bezier(.16,1,.3,1) forwards; }
+    .popup-animate-in { animation:popupScaleIn 2s ease-in-out forwards; }
+    @keyframes popupBackdropIn { 0%{opacity:0} 100%{opacity:1} }
+    .popup-backdrop-in { animation:popupBackdropIn 2s ease forwards; }
     .popup-animate-out { animation:popupScaleOut .3s cubic-bezier(.16,1,.3,1) forwards; }
 
     /* ===== REDESIGNED SEARCH BAR (SOLID, NO BLUR) ===== */
@@ -944,8 +946,11 @@
     document.getElementById('year').innerText = new Date().getFullYear();
     document.getElementById('menu-year').innerText = new Date().getFullYear();
     let loadedSections = { profile: false, listings: false, reels: false, blogs: false, socials: false, footer: false };
-    function checkDataLoaded(section) { loadedSections[section] = true; if (Object.values(loadedSections).every(Boolean)) { const loader = document.getElementById('loading-screen'); if (loader) { loader.classList.add('opacity-0'); setTimeout(() => { loader.style.display = 'none'; }, 500); } } }
-    setTimeout(() => { openPopupModalAnimated('lead-popup-modal'); }, 2000);
+    function checkDataLoaded(section) { loadedSections[section] = true; if (Object.values(loadedSections).every(Boolean)) { const loader = document.getElementById('loading-screen'); if (loader) { loader.classList.add('opacity-0'); setTimeout(() => { loader.style.display = 'none'; }, 500); } schedulePopup(); } }
+    // Lead popup: shows 4 seconds after the site has loaded (fallback if loading takes too long)
+    let popupScheduled = false;
+    function schedulePopup() { if (popupScheduled) return; popupScheduled = true; setTimeout(() => { openPopupModalAnimated('lead-popup-modal'); }, 4000); }
+    setTimeout(schedulePopup, 10000);
     function updatePageMetaTags(name, bio) { const agentName = name || 'Agentech'; const tagline = bio || 'Licensed Real Estate Broker | Helping you find your dream home & high-yield real estate investments'; document.title = agentName; const metaTitle = document.getElementById('meta-doc-title'); if (metaTitle) metaTitle.innerText = agentName; const metaDesc = document.getElementById('meta-doc-desc'); if (metaDesc) metaDesc.setAttribute('content', tagline); const ogTitle = document.getElementById('og-title'); if (ogTitle) ogTitle.setAttribute('content', agentName); const ogDesc = document.getElementById('og-desc'); if (ogDesc) ogDesc.setAttribute('content', tagline); const twTitle = document.getElementById('tw-title'); if (twTitle) twTitle.setAttribute('content', agentName); const twDesc = document.getElementById('tw-desc'); if (twDesc) twDesc.setAttribute('content', tagline); }
 
     // ===== Loaders: read Supabase tables into the same shapes the page used with Firebase =====
@@ -1217,7 +1222,7 @@
     // ===== EXISTING FUNCTIONS (updated where needed) =====
     function openModal(id) { const modal = document.getElementById(id); if(modal) { modal.classList.remove('hidden'); if (id === 'blog-modal') { const editor = document.getElementById('blog-caption-editor'); if (editor && !document.getElementById('blog-caption').value) editor.innerHTML = ''; } } }
     function closeModal(id) { const modal = document.getElementById(id); if(modal) modal.classList.add('hidden'); }
-    function openPopupModalAnimated(id) { const modal = document.getElementById(id); const card = document.getElementById('lead-popup-card'); if (modal && card) { modal.classList.remove('hidden'); card.classList.remove('popup-animate-out'); card.classList.add('popup-animate-in'); } }
+    function openPopupModalAnimated(id) { const modal = document.getElementById(id); const card = document.getElementById('lead-popup-card'); if (modal && card) { modal.classList.remove('hidden'); modal.classList.remove('popup-backdrop-in'); void modal.offsetWidth; modal.classList.add('popup-backdrop-in'); card.classList.remove('popup-animate-out'); card.classList.add('popup-animate-in'); } }
     function closePopupModalAnimated(id) { const modal = document.getElementById(id); const card = document.getElementById('lead-popup-card'); if (modal && card) { card.classList.remove('popup-animate-in'); card.classList.add('popup-animate-out'); setTimeout(() => { modal.classList.add('hidden'); card.classList.remove('popup-animate-out'); }, 300); } else { closeModal(id); } }
     async function handleAuthClick() { if(window.isAdmin) { await window.sb.auth.signOut(); window.isAdmin = false; updateAdminUI(); alert('Logged out from admin mode.'); } else { openModal('login-modal'); } }
     async function submitLogin(e) { e.preventDefault(); const email = document.getElementById('login-user').value.trim(); const pass = document.getElementById('login-pass').value; const errEl = document.getElementById('login-error'); const btn = e.submitter; if (btn) btn.disabled = true; const showErr = (m) => { errEl.innerText = m; errEl.classList.remove('hidden'); }; try { const { error } = await window.sb.auth.signInWithPassword({ email, password: pass }); if (error) return showErr(error.status === 400 ? 'Invalid email or password.' : ('Login error: ' + (error.message || 'network problem'))); const { data: ok } = await window.sb.rpc('is_admin'); if (ok !== true) { await window.sb.auth.signOut(); return showErr('This account is not an administrator.'); } window.isAdmin = true; errEl.classList.add('hidden'); closeModal('login-modal'); document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; updateAdminUI(); } finally { if (btn) btn.disabled = false; } }
